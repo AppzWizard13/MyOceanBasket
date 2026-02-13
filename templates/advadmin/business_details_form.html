@@ -1,0 +1,310 @@
+{% extends 'advadmin/index.html' %}
+{% load static %}
+{% block content %}
+<!-- Load custom theme CSS -->
+<link rel="stylesheet" href="{% static 'mob-custom/theme-enh1.css' %}"> 
+<div class="content-wrapper">
+  <div class="container-xxl flex-grow-1 container-p-y">
+    
+    <!-- MD3 Header -->
+    <div class="md-header mb-4">
+      <div class="row align-items-center">
+        <div class="col">
+          <h1 class="md-title mb-1">Business Details</h1>
+          <p class="md-subtitle mb-0">Manage company information and settings</p>
+        </div>
+        <div class="col-auto">
+          <a href="{% url 'dashboard' %}" class="md-filled-button">
+            <i class="bx bx-arrow-back"></i> Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Messages -->
+    {% if messages %}
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050">
+      {% for message in messages %}
+      <div class="toast align-items-center text-bg-{% if message.tags == 'error' %}danger{% else %}success{% endif %} border-0 show" role="alert">
+        <div class="d-flex">
+          <div class="toast-body">{{ message }}</div>
+          <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- MD3 Tabs -->
+    <div class="md-header mb-4">
+      <ul class="nav nav-pills flex-column flex-md-row gap-2 mb-3 md-tab-container">
+        <li class="nav-item">
+          <a class="nav-link md-tab-button md-tab-all active" href="{% url 'business_details' %}">
+            <i class="bx bx-building-house md-tab-icon"></i>
+            <span class="md-tab-label">Business Details</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link md-tab-button md-tab-income" href="{% url 'account_settings' %}">
+            <i class="bx bx-user md-tab-icon"></i>
+            <span class="md-tab-label">Account</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link md-tab-button md-tab-expense" href="#">
+            <i class="bx bx-link-alt md-tab-icon"></i>
+            <span class="md-tab-label">Connections</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Form Errors -->
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger md-card mb-4">
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <!-- Main Form Card -->
+    <form method="post" enctype="multipart/form-data" class="md-form-canvas">
+      {% csrf_token %}
+      
+      <div class="row g-4">
+        <!-- Company Information -->
+        <div class="col-lg-8">
+          <div class="md-card">
+            <div class="md-card-header">
+              <h5>Company Information</h5>
+            </div>
+            <div class="card-body p-4">
+              
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Company Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control {% if form.company_name.errors %}is-invalid{% endif %}" 
+                           name="company_name" value="{{ form.company_name.value|default:'' }}" required>
+                    {% if form.company_name.errors %}<div class="invalid-feedback">{{ form.company_name.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Company Tagline</label>
+                    <input type="text" class="form-control {% if form.company_tagline.errors %}is-invalid{% endif %}" 
+                           name="company_tagline" value="{{ form.company_tagline.value|default:'' }}">
+                    {% if form.company_tagline.errors %}<div class="invalid-feedback">{{ form.company_tagline.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Primary Mobile <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control {% if form.info_mobile.errors %}is-invalid{% endif %}" 
+                           name="info_mobile" value="{{ form.info_mobile.value|default:'' }}" required>
+                    {% if form.info_mobile.errors %}<div class="invalid-feedback">{{ form.info_mobile.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Primary Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control {% if form.info_email.errors %}is-invalid{% endif %}" 
+                           name="info_email" value="{{ form.info_email.value|default:'' }}" required>
+                    {% if form.info_email.errors %}<div class="invalid-feedback">{{ form.info_email.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Physical Address</label>
+                    <textarea class="form-control {% if form.offline_address.errors %}is-invalid{% endif %}" 
+                              name="offline_address" rows="3">{{ form.offline_address.value|default:'' }}</textarea>
+                    {% if form.offline_address.errors %}<div class="invalid-feedback">{{ form.offline_address.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Company Instagram</label>
+                    <input type="url" class="form-control {% if form.company_instagram.errors %}is-invalid{% endif %}" 
+                           name="company_instagram" value="{{ form.company_instagram.value|default:'' }}">
+                    {% if form.company_instagram.errors %}<div class="invalid-feedback">{{ form.company_instagram.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Company Facebook</label>
+                    <input type="url" class="form-control {% if form.company_facebook.errors %}is-invalid{% endif %}" 
+                           name="company_facebook" value="{{ form.company_facebook.value|default:'' }}">
+                    {% if form.company_facebook.errors %}<div class="invalid-feedback">{{ form.company_facebook.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Company CEO Email</label>
+                    <input type="email" class="form-control {% if form.company_email_ceo.errors %}is-invalid{% endif %}" 
+                           name="company_email_ceo" value="{{ form.company_email_ceo.value|default:'' }}">
+                    {% if form.company_email_ceo.errors %}<div class="invalid-feedback">{{ form.company_email_ceo.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">GSTN</label>
+                    <input type="text" class="form-control {% if form.gstn.errors %}is-invalid{% endif %}" 
+                           name="gstn" value="{{ form.gstn.value|default:'' }}">
+                    {% if form.gstn.errors %}<div class="invalid-feedback">{{ form.gstn.errors.0 }}</div>{% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact & Images -->
+        <div class="col-lg-4">
+          <!-- Contact Information -->
+          <div class="md-card mb-4">
+            <div class="md-card-header">
+              <h5>Contact Information</h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-3">
+                <div class="col-12">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Complaint Mobile <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control {% if form.complaint_mobile.errors %}is-invalid{% endif %}" 
+                           name="complaint_mobile" value="{{ form.complaint_mobile.value|default:'' }}" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Complaint Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control {% if form.complaint_email.errors %}is-invalid{% endif %}" 
+                           name="complaint_email" value="{{ form.complaint_email.value|default:'' }}" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Sales Mobile <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control {% if form.sales_mobile.errors %}is-invalid{% endif %}" 
+                           name="sales_mobile" value="{{ form.sales_mobile.value|default:'' }}" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Sales Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control {% if form.sales_email.errors %}is-invalid{% endif %}" 
+                           name="sales_email" value="{{ form.sales_email.value|default:'' }}" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Map Location</label>
+                    <input type="url" class="form-control {% if form.map_location.errors %}is-invalid{% endif %}" 
+                           name="map_location" value="{{ form.map_location.value|default:'' }}">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Images -->
+          <div class="md-card">
+            <div class="md-card-header">
+              <h5>Brand Assets</h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-3">
+                <div class="col-12">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Company Logo SVG <span class="text-danger">*</span></label>
+                    <input type="file" class="form-control" name="company_logo_svg" accept="image/svg+xml">
+                    {% if form.company_logo_svg.errors %}<div class="invalid-feedback">{{ form.company_logo_svg.errors.0 }}</div>{% endif %}
+                    {% if form.instance.company_logo_svg %}
+                    <div class="mt-2">
+                      <img src="{{ form.instance.company_logo_svg.url }}" class="img-thumbnail" style="max-height: 60px;">
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Company Logo</label>
+                    <input type="file" class="form-control" name="company_logo" accept="image/*">
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Favicon</label>
+                    <input type="file" class="form-control" name="company_favicon" accept="image/*">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Business Hours -->
+          <div class="md-card mt-4">
+            <div class="md-card-header">
+              <h5>Business Hours</h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-3">
+                <div class="col-md-5">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Opening Time <span class="text-danger">*</span></label>
+                    <input type="time" class="form-control" name="opening_time" value="{{ form.opening_time.value|default:'09:00' }}" required>
+                  </div>
+                </div>
+                <div class="col-md-5">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Closing Time <span class="text-danger">*</span></label>
+                    <input type="time" class="form-control" name="closing_time" value="{{ form.closing_time.value|default:'17:00' }}" required>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="md-field-wrapper">
+                    <label class="md-field-label">Closed Days</label>
+                    <input type="text" class="form-control" name="closed_days" value="{{ form.closed_days.value|default:'' }}" maxlength="20" 
+                           placeholder="Sun, Mon">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-5 text-end">
+        <a href="{% url 'dashboard' %}" class="md-secondary-btn me-3">
+          <i class="bx bx-arrow-back"></i> Cancel
+        </a>
+        <button type="submit" class="md-filled-button">
+          <i class="bx bx-save"></i> Save Changes
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<script>
+  // Auto-dismiss toasts
+  document.addEventListener('DOMContentLoaded', function() {
+    var toastElements = document.querySelectorAll('.toast');
+    toastElements.forEach(function(toastEl) {
+      setTimeout(function() {
+        var toast = bootstrap.Toast.getInstance(toastEl);
+        if (toast) toast.hide();
+      }, 5000);
+    });
+  });
+</script>
+
+{% endblock %}
