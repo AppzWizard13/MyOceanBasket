@@ -392,7 +392,7 @@ h1,h2,h3,h4,h5,h6 {
   transition: background 0.3s ease-out;
 }
 .banner-ad .swiper-pagination .swiper-pagination-bullet.swiper-pagination-bullet-active{
-  background: #FFC43F;
+  background: #0f24c0;
 }
 .banner-ad .swiper-slide {
   min-height: 630px;
@@ -484,8 +484,8 @@ h1,h2,h3,h4,h5,h6 {
   box-shadow: 0px 5px 22px rgba(0, 0, 0, 0.04);
   border-radius: 16px;
   text-align: center;
-  padding: 60px 20px;
-  margin: 20px 0;
+  /* padding: 30px 20px;
+  margin: 20px 0; */
   transition: box-shadow 0.3s ease-out, transform 0.3s ease-out;
 }
 .category-carousel .category-item:hover {

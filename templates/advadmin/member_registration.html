@@ -3,7 +3,7 @@
 
 {% block content %}
 <!-- Load custom theme CSS -->
- <link rel="stylesheet" href="{% static 'mob-custom/theme.css' %}"> 
+<link rel="stylesheet" href="{% static 'mob-custom/theme.css' %}"> 
 
 <div class="content-wrapper">
   <div class="container-xxl flex-grow-1 container-p-y">
@@ -25,25 +25,20 @@
       </div>
     </div>
 
-    <!-- Enhanced Toast Messages -->
+    <!-- Messages Section - Separated from Main Content -->
     {% if messages %}
-    <div class="position-fixed top-0 end-0 p-4" style="z-index: 1060">
+    <div class="messages-section mb-4">
       {% for message in messages %}
-      <div class="toast align-items-center border-0 rounded-3 shadow-xl" 
-           style="background: {% if message.tags == 'error' %}#fef2f2{% else %}#f0fdf4{% endif %}; 
-                  border-left: 5px solid {% if message.tags == 'error' %}var(--md-sys-color-error){% else %}var(--md-sys-color-success){% endif %} !important;" 
-           role="alert" data-bs-autohide="true" data-bs-delay="5000">
-        <div class="d-flex w-100">
-          <div class="toast-body d-flex align-items-center gap-3 p-4">
-            <div class="rounded-circle p-2" style="background: {% if message.tags == 'error' %}rgba(239,68,68,0.15){% else %}rgba(34,197,94,0.15){% endif %}; 
-                         width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
-              <i class="bx {% if message.tags == 'error' %}bx-error-circle{% else %}bx-check-circle{% endif %}" 
-                 style="font-size: 20px; color: {% if message.tags == 'error' %}var(--md-sys-color-error){% else %}var(--md-sys-color-success){% endif %}"></i>
-            </div>
-            <span class="fw-medium fs-6">{{ message }}</span>
-          </div>
-          <button type="button" class="btn-close me-3 m-auto opacity-75" data-bs-dismiss="toast"></button>
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show d-flex align-items-center shadow-sm rounded-3" 
+           style="border-left: 5px solid {% if message.tags == 'error' %}#dc3545{% elif message.tags == 'success' %}#198754{% else %}#0d6efd{% endif %};">
+        <div class="rounded-circle p-2 me-3" 
+             style="background: {% if message.tags == 'error' %}rgba(220,53,69,0.15){% elif message.tags == 'success' %}rgba(25,135,84,0.15){% else %}rgba(13,110,253,0.15){% endif %}; 
+                    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+          <i class="bx {% if message.tags == 'error' %}bx-error-circle{% elif message.tags == 'success' %}bx-check-circle{% else %}bx-info-circle{% endif %}" 
+             style="font-size: 20px; color: {% if message.tags == 'error' %}#dc3545{% elif message.tags == 'success' %}#198754{% else %}#0d6efd{% endif %};"></i>
         </div>
+        <span class="fw-medium flex-grow-1">{{ message }}</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
       {% endfor %}
     </div>
@@ -102,7 +97,7 @@
               <a href="{% url 'user_list' %}" class="btn btn-outline-secondary rounded-pill px-5 py-3 fw-medium md-secondary-btn">
                 <i class="bx bx-arrow-back me-2"></i>Cancel
               </a>
-              <button type="submit" class="md-filled-button  py-3">
+              <button type="submit" class="md-filled-button py-3">
                 <i class="bx bx-{% if object %}edit{% else %}user-plus{% endif %} me-2"></i>
                 {% if object %}Update Member{% else %}Create Member{% endif %}
               </button>
@@ -184,16 +179,30 @@
 .image-wrapper:hover .remove-image {
   display: flex;
 }
+
+/* Messages Section Styling */
+.messages-section .alert {
+  animation: slideIn 0.3s ease-out;
+  border: none;
+  background: white;
+  padding: 1rem;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
 </style>
 
 <script>
 // Enhanced Material Design Form + Image Preview
 document.addEventListener("DOMContentLoaded", function() {
-  // Auto-show Material Design toasts
-  document.querySelectorAll('.toast').forEach(toastEl => {
-    new bootstrap.Toast(toastEl, { delay: 6000 }).show();
-  });
-
   // Material Design input enhancement
   document.querySelectorAll('.md-field-wrapper *').forEach(field => {
     const wrapper = field.closest('.md-field-wrapper');
@@ -215,20 +224,6 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   });
 
-  // Form submission state
-  const form = document.querySelector('form');
-  const submitBtn = document.querySelector('.md-filled-button[type="submit"]');
-  
-  if (form && submitBtn) {
-    form.addEventListener('submit', function() {
-      submitBtn.innerHTML = `
-        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-        Saving...
-      `;
-      submitBtn.disabled = true;
-    });
-  }
-
   // ENHANCED Image Preview Functionality
   document.querySelectorAll('input[type="file"]').forEach(input => {
     input.addEventListener('change', function(e) {
@@ -236,7 +231,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   });
 
-  // Material ripple effect
+  // Material ripple effect for buttons
   document.querySelectorAll('.md-filled-button, .md-secondary-btn').forEach(btn => {
     btn.addEventListener('click', function(e) {
       const ripple = document.createElement('span');
@@ -264,6 +259,16 @@ document.addEventListener("DOMContentLoaded", function() {
       setTimeout(() => ripple.remove(), 600);
     });
   });
+
+  // Auto-dismiss alerts after 5 seconds
+  setTimeout(function() {
+    document.querySelectorAll('.alert').forEach(alert => {
+      if (alert) {
+        const bsAlert = new bootstrap.Alert(alert);
+        bsAlert.close();
+      }
+    });
+  }, 5000);
 });
 
 // Enhanced Image Preview Function
@@ -272,29 +277,41 @@ function previewImage(input) {
   if (file) {
     const reader = new FileReader();
     reader.onload = function(e) {
-      let preview = input.parentElement.querySelector('.image-wrapper img');
-      if (!preview) {
-        const wrapper = document.createElement('div');
+      let wrapper = input.parentElement.querySelector('.image-wrapper');
+      
+      // Create wrapper if it doesn't exist
+      if (!wrapper) {
+        wrapper = document.createElement('div');
         wrapper.className = 'image-wrapper';
-        wrapper.innerHTML = `<img src="" alt="Preview" style="display: none;">`;
-        preview = wrapper.querySelector('img');
-        const removeBtn = document.createElement('button');
-        removeBtn.className = 'remove-image';
-        removeBtn.innerHTML = '×';
-        wrapper.appendChild(removeBtn);
         input.parentElement.appendChild(wrapper);
       }
       
-      preview.src = e.target.result;
-      preview.style.display = "block";
-      wrapper.querySelector('.remove-image').style.display = "flex";
+      // Clear wrapper and create new elements
+      wrapper.innerHTML = '';
+      
+      // Create image element
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.alt = "Preview";
+      wrapper.appendChild(img);
+      
+      // Create remove button
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'remove-image';
+      removeBtn.innerHTML = '×';
+      wrapper.appendChild(removeBtn);
+      
+      // Show wrapper
+      wrapper.style.display = "flex";
       
       // Remove functionality
-      wrapper.querySelector('.remove-image').onclick = function() {
+      removeBtn.onclick = function(e) {
+        e.preventDefault();
         input.value = '';
-        preview.style.display = 'none';
-        this.style.display = 'none';
-        if (preview.src.includes('/media/')) {
+        wrapper.remove();
+        
+        // Handle image clear for existing images
+        if (img.src.includes('/media/')) {
           const deleteInput = document.createElement('input');
           deleteInput.type = 'hidden';
           deleteInput.name = 'image-clear';
@@ -306,6 +323,18 @@ function previewImage(input) {
     reader.readAsDataURL(file);
   }
 }
+
+// Add CSS animation for ripple effect
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes md-ripple {
+    to {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+`;
+document.head.appendChild(style);
 </script>
 
 {% endblock %}

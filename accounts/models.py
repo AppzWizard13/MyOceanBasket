@@ -138,10 +138,9 @@ class CustomUser(AbstractUser, TenantModelMixin):
 
     def save(self, *args, **kwargs):
         if not self.username:
-            # Note: member_id is None before first save if using BigAutoField
             super().save(*args, **kwargs)
             self.username = f"MEMBER{str(self.member_id).zfill(5)}"
-            kwargs['force_insert'] = False # Ensure we update on the second save call
+            kwargs['force_insert'] = False
         super().save(*args, **kwargs)
 
     def __str__(self):

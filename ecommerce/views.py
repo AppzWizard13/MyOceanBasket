@@ -1,3 +1,16 @@
+from django.views.generic import ListView, TemplateView
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib import messages
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.db import transaction
+from django.db.models import Sum
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
+
+
+
 from django.utils import timezone
 from django.shortcuts import redirect, reverse
 from django.views.generic import ListView, DeleteView
@@ -12,6 +25,8 @@ from django.urls import reverse_lazy
 from django.conf import settings
 import json
 import logging
+
+from master.models import Product
 
 logger = logging.getLogger(__name__)
 
@@ -101,45 +116,60 @@ class ToggleCustomerAddressActive(LoginRequiredMixin, View):
             return JsonResponse({'success': False, 'message': 'Action failed'}, status=500)
 
 
-class CartListView(LoginRequiredMixin, ListView):
+from django.db.models import Q, F, ExpressionWrapper, DecimalField
+from django.views.generic import ListView
+
+class UserCartListView(LoginRequiredMixin, ListView):
     model = Cart
-    template_name = 'advadmin/cart_list.html'
+    template_name = 'cart/cart_list.html'
     context_object_name = 'carts'
     paginate_by = 10
 
     def get_queryset(self):
-        user = self.request.user
-        queryset = super().get_queryset()
+        # 1. Start with items belonging ONLY to the logged-in user
+        queryset = Cart.objects.filter(user=self.request.user)
         
-        # Vendor filtering
-        if not user.is_superuser and hasattr(user, 'vendor'):
-            queryset = queryset.filter(product__vendor=user.vendor)
+        # 2. Annotate total_price so we can sort by it in the DB
+        # Assuming Cart has 'quantity' and Product has 'price'
+        queryset = queryset.annotate(
+            generated_total=ExpressionWrapper(
+                F('quantity') * F('product__price'), 
+                output_field=DecimalField()
+            )
+        )
         
         search_query = self.request.GET.get('q')
         sort_param = self.request.GET.get('sort')
         
+        # 3. Search logic
         if search_query:
             queryset = queryset.filter(
-                Q(user__username__icontains=search_query) |
                 Q(product__name__icontains=search_query) |
                 Q(product__sku__icontains=search_query)
             )
         
-        if sort_param == 'user':
-            queryset = queryset.order_by('user__username')
-        elif sort_param == '-user':
-            queryset = queryset.order_by('-user__username')
+        # 4. Sorting logic (Updated to use the annotated field)
+        if sort_param == 'product':
+            queryset = queryset.order_by('product__name')
+        elif sort_param == '-product':
+            queryset = queryset.order_by('-product__name')
         elif sort_param == '-total':
-            queryset = queryset.order_by('-total_price')
+            queryset = queryset.order_by('-generated_total')
         else:
             queryset = queryset.order_by('-updated_at')
             
-        return queryset.select_related('user', 'product__vendor')
+        # 5. Optimize with select_related to prevent N+1 queries
+        return queryset.select_related('product', 'product__vendor')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # Calculate grand total for the footer of the cart page
+        cart_items = self.get_queryset()
+        context['grand_total'] = sum(item.total_price for item in cart_items)
         context['page_name'] = "carts"
+        print("context data:---------------------------------", context)  # Debugging line to check context data
         return context
+
 
 
 class CartDeleteView(LoginRequiredMixin, DeleteView):
@@ -152,6 +182,129 @@ class CartDeleteView(LoginRequiredMixin, DeleteView):
         messages.warning(request, 'Cart item deleted successfully.')
         return super().delete(request, *args, **kwargs)
 
+
+class CartListView(LoginRequiredMixin, ListView):
+    """Display cart items with summary"""
+    template_name = 'cart/cart.html'
+    context_object_name = 'cart_items'
+    
+    def get_queryset(self):
+        return Cart.objects.filter(
+            user=self.request.user, 
+            product__is_active=True
+        ).select_related('product__vendor', 'product__category')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        cart_items = context['cart_items']
+        context.update({
+            'total_items': cart_items.count(),
+            'subtotal': cart_items.aggregate(total=Sum('total_price'))['total'] or 0,
+            'addresses': CustomerAddress.objects.filter(user=self.request.user, is_active=True),
+            'delivery_charge': 50,
+            'tax_amount': round((cart_items.aggregate(total=Sum('total_price'))['total'] or 0) * 0.18, 2),
+            'total_amount': 0,  # Calculated in template
+        })
+        return context
+from django.shortcuts import get_object_or_404
+from django.http import JsonResponse
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
+from .models import Product, Cart
+
+class CartUpdateView(LoginRequiredMixin, View):
+    """Handle cart add/update/remove via AJAX"""
+    
+    def post(self, request):
+        try:
+            with transaction.atomic():
+                # Extract data
+                action = request.POST.get('action', 'add')
+                product_id = request.POST.get('product_id')
+                
+                # Safe conversion for quantity
+                try:
+                    quantity = float(request.POST.get('quantity', 1))
+                except (TypeError, ValueError):
+                    quantity = 1.0
+                
+                is_cleaned = request.POST.get('is_cleaned') == 'true'
+                special_prep = request.POST.get('special_preparation', '')
+                
+                if not product_id:
+                    return JsonResponse({'success': False, 'error': 'Product ID is missing'})
+
+                product = get_object_or_404(Product, id=product_id, is_active=True)
+                
+                if action in ['add', 'update']:
+                    if quantity <= 0:
+                        return JsonResponse({'success': False, 'error': 'Quantity must be greater than 0'})
+                    
+                    if quantity > product.available_stock:
+                        return JsonResponse({
+                            'success': False, 
+                            'error': f'Only {product.available_stock} {product.unit} available'
+                        })
+                    
+                    cart_item, created = Cart.objects.get_or_create(
+                        user=request.user,
+                        product=product,
+                        defaults={
+                            'quantity': quantity,
+                            'is_cleaned': is_cleaned,
+                            'special_preparation': special_prep
+                        }
+                    )
+                    
+                    if not created:
+                        # If adding (from product list), increment; if updating (from cart page), set exact
+                        if action == 'add':
+                            cart_item.quantity += quantity
+                        else:
+                            cart_item.quantity = quantity
+                            
+                        cart_item.is_cleaned = is_cleaned
+                        cart_item.special_preparation = special_prep
+                        cart_item.save()
+                    
+                    return JsonResponse({
+                        'success': True,
+                        'message': 'Cart updated successfully',
+                        'item_count': Cart.objects.filter(user=request.user).count(),
+                        'total_price': str(cart_item.total_price if hasattr(cart_item, 'total_price') else 0),
+                    })
+                
+                elif action == 'remove':
+                    Cart.objects.filter(user=request.user, product_id=product_id).delete()
+                    return JsonResponse({
+                        'success': True, 
+                        'message': 'Item removed from cart',
+                        'item_count': Cart.objects.filter(user=request.user).count()
+                    })
+                
+                return JsonResponse({'success': False, 'error': 'Invalid action'})
+                
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)})
+class CartCountView(LoginRequiredMixin, View):
+    """AJAX endpoint for cart count"""
+    
+    def get(self, request):
+        count = Cart.objects.filter(user=request.user).count()
+        return JsonResponse({'count': count})
+
+class CartClearView(LoginRequiredMixin, View):
+    """Clear entire cart"""
+    
+    def post(self, request):
+        try:
+            Cart.objects.filter(user=request.user).delete()
+            messages.success(request, 'Cart cleared successfully!')
+            return JsonResponse({'success': True, 'message': 'Cart cleared'})
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)})
+        
 
 class WishlistListView(LoginRequiredMixin, ListView):
     model = Wishlist

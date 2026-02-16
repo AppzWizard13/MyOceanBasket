@@ -52,7 +52,7 @@ from core.choices import (
 
 # Models
 from core.models import BusinessDetails, Configuration
-from products.models import Product, Category, subcategory
+from master.models import Product, Category, SubCategory
 from enquiry.models import Enquiry
 from orders.models import Order, SubscriptionOrder
 from payments.models import Payment, Transaction
@@ -187,9 +187,15 @@ class UserCreateView(LoginRequiredMixin, CreateView):
         if '/staff/Trainer/' in next_url:
             self.hide_staff_role = True
             self.default_staff_role = 'Trainer'
-        elif '/staff/Manager/' in next_url:
+        elif '/staff/Customer/' in next_url:
             self.hide_staff_role = True
-            self.default_staff_role = 'Trainer'
+            self.default_staff_role = 'Customer'
+        elif '/staff/Vendor/' in next_url:
+            self.hide_staff_role = True
+            self.default_staff_role = 'Vendor'
+        elif '/staff/Riders/' in next_url:
+            self.hide_staff_role = True
+            self.default_staff_role = 'Riders'
         else:
             self.hide_staff_role = False
             self.default_staff_role = None
@@ -218,23 +224,32 @@ class UserCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         try:
+            # 1. Save instance but don't hit DB yet
             user = form.save(commit=False)
 
-            if getattr(form, 'default_staff_role', None):
-                user.staff_role = form.default_staff_role
+            # 2. Set the vendor from the logged-in user
+            if hasattr(self.request.user, 'vendor'):
+                user.vendor = self.request.user.vendor
 
-            if 'password1' in form.cleaned_data and form.cleaned_data['password1']:
-                user.set_password(form.cleaned_data['password1'])
+            # 3. Handle Password (use .get() to avoid KeyError)
+            password = form.cleaned_data.get('password1')
+            if password:
+                user.set_password(password)
+            else:
+                user.set_unusable_password()
 
-            max_member_id = CustomUser.objects.aggregate(Max('member_id'))['member_id__max'] or 0
-            user.member_id = max_member_id + 1
-
+            # 4. Handle Member ID and Username
+            # Note: Your model's save() already does some of this, 
+            # but doing it here is fine as long as it's consistent.
+            if not user.member_id:
+                max_id = CustomUser.objects.aggregate(Max('member_id'))['member_id__max'] or 0
+                user.member_id = max_id + 1
+            
+            # Determine redirect and username prefix
             redirect_to = self.request.GET.get('next') or self.success_url
-            self.redirect_to = redirect_to
-            user.username = self.generate_username(user.member_id)
-            user.vendor = self.request.user.vendor
-            user.save()
+            user.username = self.generate_username(user.member_id, redirect_to)
 
+            user.save()
             messages.success(self.request, "User added successfully.")
             return redirect(redirect_to)
 
@@ -242,7 +257,8 @@ class UserCreateView(LoginRequiredMixin, CreateView):
             messages.error(self.request, f"An error occurred: {str(e)}")
             return self.form_invalid(form)
 
-    def generate_username(self, member_id):
+
+    def generate_username(self, member_id,redirect_to):
         redirect_to = getattr(self, 'redirect_to', '')
         if 'Trainer' in redirect_to:
             prefix = "TRAINER"
@@ -543,9 +559,9 @@ class MemberRegisterView(LoginRequiredMixin, CreateView):
                 user.set_password(form.cleaned_data['password1'])
             user.save()
 
-            package = form.cleaned_data['package']
-            self.request.session['pending_member_member_id'] = user.member_id
-            self.request.session['pending_package_id'] = package.id
+            # package = form.cleaned_data['package']
+            # self.request.session['pending_member_member_id'] = user.member_id
+            # self.request.session['pending_package_id'] = package.id
 
             messages.success(self.request, "Please complete package payment to activate membership.")
             return redirect('registration_next_steps')
@@ -589,7 +605,7 @@ class RegistrationNextStepsView(View):
         print("member_idmember_idmember_idmember_idmember_id", member_id)
 
         if not member_id or not package_id:
-            return redirect('register_member')
+            return redirect('member_registration')
 
         return render(request, "advadmin/registration_next_steps.html")
 
@@ -1660,38 +1676,30 @@ class SocialMediaDeleteView(LoginRequiredMixin, DeleteView):
 # ============================================================================
 # ACCOUNT & PROFILE VIEWS
 # ============================================================================
-
-class AccountSettingsView(LoginRequiredMixin, TemplateView):
-    template_name = 'advadmin/pages-account-settings-account.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['user'] = self.request.user
-        return context
-
-
-class ProfileUpdateView(LoginRequiredMixin, UpdateView):
+class AccountSettingsView(LoginRequiredMixin, UpdateView):
+    """
+    Combined view for account settings - handles both GET and POST
+    """
     model = CustomUser
     form_class = ProfileUpdateForm
-    template_name = 'advadmin/pages-account-settings-account.html'
-    success_url = reverse_lazy('account_settings')
+    template_name = 'advadmin/account_settings.html'
+    success_url = reverse_lazy('account_settings')  # Stay on same page after save
 
     def get_object(self, queryset=None):
         return self.request.user
 
     def form_valid(self, form):
-        response = super().form_valid(form)
-        print("self.request.FILES", self.request.FILES)
-        if 'profile_image' in self.request.FILES:
-            self.object.profile_image = self.request.FILES['profile_image']
-            self.object.save()
-        return response
+        messages.success(self.request, 'Profile updated successfully!')
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        messages.error(self.request, 'Please correct the errors below.')
+        return super().form_invalid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['user'] = self.request.user
         return context
-
 
 # ============================================================================
 # API & UTILITY VIEWS
@@ -1810,15 +1818,26 @@ class HomePageView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
+        # ============ EXISTING LOGIC (PRESERVED) ============
+        
+        # Get all categories with prefetched products
         total_categories = Category.objects.all().prefetch_related('products')
+        
+        # Get distinct categories from products
         products = Product.objects.values('category').distinct()
+        
+        # Get all reviews
         reviews = Review.objects.all()
+        
+        # Get banners ordered by series
         banners = Banner.objects.all().order_by('series')
 
+        # Get first 4 products per category (existing logic)
         product_list = []
         for item in products:
             product_list = Product.objects.filter(category=item['category']).order_by('price')[:4]
 
+        # Group products by category (limited to 20 per category)
         all_products = Product.objects.select_related('category').filter(
             category__isnull=False
         ).order_by('-category__name', 'price')
@@ -1834,11 +1853,52 @@ class HomePageView(TemplateView):
             for category, prods in grouped.items()
         ]
 
+        # Get first 4 products per category with only id, name, price
         category_data = {}
         for category in total_categories:
             products = category.products.filter(is_active=True).distinct().values('id', 'name', 'price')[:4]
             category_data[category.id] = list(products)
 
+        # ============ NEW PRODUCT SECTIONS ============
+        
+        # Get fresh products (is_fresh = True and is_active = True)
+        context['fresh_products'] = Product.objects.filter(
+            is_fresh=True,
+            is_active=True
+        ).select_related('category').prefetch_related('images')[:12]
+        
+        # Get categories for navigation (limited to 8)
+        context['categories'] = Category.objects.filter(
+            products__is_active=True
+        ).distinct()[:8]
+        
+        # Get featured products
+        context['featured_products'] = Product.objects.filter(
+            is_featured=True,
+            is_active=True
+        ).select_related('category').prefetch_related('images')[:8]
+        
+        # Get just arrived products (newest)
+        context['just_arrived'] = Product.objects.filter(
+            is_active=True
+        ).order_by('-created_at').select_related('category').prefetch_related('images')[:8]
+        
+        # Get deals/discounted products
+        context['deals_products'] = Product.objects.filter(
+            discount_price__isnull=False,
+            is_active=True
+        ).exclude(
+            discount_price=0
+        ).select_related('category').prefetch_related('images')[:8]
+
+        # Get vendors (latest 12 active vendors)
+        context['vendors'] = Vendor.objects.filter(
+            is_active=True
+        ).exclude(
+            shop_name=''
+        ).order_by('-created_at')[:12]
+
+        # ============ UPDATE CONTEXT WITH ALL DATA ============
         context.update({
             'is_mobile': self.request.user_agent.is_mobile,
             'reviews': reviews,
@@ -1846,10 +1906,10 @@ class HomePageView(TemplateView):
             'products': product_list,
             'category_data': category_data,
             'banners': banners,
-            'category_products': category_products
+            'category_products': category_products,
         })
+        
         return context
-
 
 class ServicesView(LoginRequiredMixin, TemplateView):
     template_name = 'vendor_ui/services.html'

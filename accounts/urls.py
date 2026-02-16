@@ -1,3 +1,4 @@
+
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from .views import (
@@ -7,7 +8,7 @@ from .views import (
     ReviewListView, ReviewCreateView, ReviewDetailView, ReviewUpdateView, ReviewDeleteView,
     BannerListView, BannerCreateView, BannerDetailView, BannerUpdateView, BannerDeleteView,
     DownloadAllMediaView, PasswordResetRequestView, PasswordResetVerifyView, AccountSettingsView,
-    ProfileUpdateView, SocialMediaListView, SocialMediaCreateView,CustomerCreateView,
+    SocialMediaListView, SocialMediaCreateView,CustomerCreateView,
     SocialMediaDetailView, SocialMediaUpdateView, VerifyOTPView, toggle_user_active,BlockedUserListView,
     UnblockUserView,MemberRegisterView,RegistrationNextStepsView,InactiveUserListView,
     SocialMediaDeleteView, get_company_data, login_redirect, GoogleSSOCallbackView
@@ -27,7 +28,7 @@ urlpatterns = [
     path('dashboard/', DashboardView.as_view(), name='dashboard'),
     path('logout/', LogoutView.as_view(), name='logout'),
     path('my-profile/', AccountSettingsView.as_view(), name='account_settings'),
-    path('my-profile/update/', ProfileUpdateView.as_view(), name='profile_update'),
+    # path('my-profile/update/', ProfileUpdateView.as_view(), name='profile_update'),
     path('password-reset/', PasswordResetRequestView.as_view(), name='password_reset_request'),
     path('password-reset/verify/<str:user_username>/', PasswordResetVerifyView.as_view(), name='password_reset_verify'),
 

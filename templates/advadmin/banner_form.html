@@ -1,243 +1,483 @@
 {% extends 'advadmin/index.html' %}
 {% load static %}
+
 {% block content %}
+<!-- Load custom theme CSS -->
+<link rel="stylesheet" href="{% static 'mob-custom/theme-enh1.css' %}"> 
+<link rel="stylesheet" href="{% static 'mob-custom/theme.css' %}">
 
 <div class="content-wrapper">
   <div class="container-xxl flex-grow-1 container-p-y">
-    <h4 class="fw-semi-bold py-3 mb-4">
-      <span class="text-muted fw-light">Manage / Banners /</span> 
-      {% if banner %}Edit{% else %}Add{% endif %} Banner
-    </h4>
-
-    <!-- Toast Messages -->
-    {% if messages %}
-    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050">
-      {% for message in messages %}
-      <div class="toast align-items-center text-bg-{% if message.tags == 'error' %}danger{% else %}success{% endif %} border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-          <div class="toast-body">
-            {{ message }}
-          </div>
-          <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    
+    <!-- Material Design Header -->
+    <div class="md-header mb-4">
+      <div class="row align-items-center">
+        <div class="col">
+          <h1 class="md-title mb-1">
+            <i class="bx bx-images me-2 text-primary"></i>
+            {% if banner %}Edit{% else %}Add New{% endif %} Banner
+          </h1>
+          <p class="md-subtitle mb-0">
+            {% if banner %}
+              Update banner details for "{{ banner.name }}"
+            {% else %}
+              Create a new promotional banner for your store
+            {% endif %}
+          </p>
+        </div>
+        <div class="col-auto">
+          <a href="{% url 'banner_list' %}" class="md-filled-button px-5">
+            <i class="bx bx-arrow-back me-2"></i>Back to Banners
+          </a>
         </div>
       </div>
-      {% endfor %}
     </div>
-    {% endif %}
 
-    <div class="card mb-4">
-      <h5 class="card-header">Banner Details</h5>
-      <div class="card-body">
+    <!-- Toast Messages Container (Top Right) -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+      {% if messages %}
+        {% for message in messages %}
+        <div class="toast align-items-center text-white border-0 shadow-lg 
+            {% if message.tags == 'error' %}bg-danger{% elif message.tags == 'success' %}bg-success{% else %}bg-primary{% endif %}" 
+            role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body fw-medium">
+                    <i class="bx bx-{% if message.tags == 'error' %}error-circle{% else %}check-circle{% endif %} me-2"></i>
+                    {{ message }}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="md-card">
+      <div class="md-card-header">
+        <h5 class="md-card-title mb-0">
+          <i class="bx bx-detail me-2"></i>Banner Details
+        </h5>
+        <p class="text-muted mt-2 mb-0">Fill in the information below to {% if banner %}update{% else %}create{% endif %} your banner</p>
+      </div>
+      
+      <div class="md-card-body">
         
-        <!-- Show Form Errors -->
+        <!-- Show Form Errors (Styled) -->
         {% if form.errors %}
-        <div class="alert alert-danger">
-          <ul>
-            {% for field, errors in form.errors.items %}
-              {% for error in errors %}
-                <li><strong>{{ field|title }}:</strong> {{ error }}</li>
+        <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+          <i class="bx bx-error-circle fs-4 me-2"></i>
+          <div>
+            <strong>Please correct the following errors:</strong>
+            <ul class="mb-0 mt-2">
+              {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                  <li><strong>{{ field|title }}:</strong> {{ error }}</li>
+                {% endfor %}
               {% endfor %}
-            {% endfor %}
-          </ul>
+            </ul>
+          </div>
         </div>
         {% endif %}
         
-        <form method="post" enctype="multipart/form-data" class="mb-3">
+        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
           {% csrf_token %}
-          <!-- Banner Name -->
-          <div class="mb-3">
-            <label for="bannerName" class="form-label">Banner Name</label>
-            <input type="text" class="form-control {% if form.name.errors %}is-invalid{% endif %}"
-                  id="bannerName" name="name" value="{{ form.name.value|default:'' }}" required>
-            <div class="invalid-feedback">{{ form.name.errors.0 }}</div>
-          </div>
-
-          <!-- Banner Series -->
-          <div class="mb-3">
-            <label for="bannerSeries" class="form-label">Banner Series</label>
-            <input type="number" class="form-control {% if form.series.errors %}is-invalid{% endif %}"
-                  id="bannerSeries" name="series" value="{{ form.series.value|default:'' }}" required>
-            <div class="invalid-feedback">{{ form.series.errors.0 }}</div>
-          </div>
-
-          <!-- Banner Image -->
-          <div class="mb-3">
-            <label for="bannerImage" class="form-label">Banner Image</label>
-            <input type="file" class="form-control {% if form.image.errors %}is-invalid{% endif %}"
-                  id="bannerImage" name="image" accept="image/*" onchange="previewImage(this, 'previewBannerImage')">
-            <div class="invalid-feedback">{{ form.image.errors.0 }}</div>
-
-            <div class="image-preview-container mt-2">
-              {% if banner and banner.image %}
-                <div class="image-wrapper">
-                  <img src="{{ banner.image.url }}" class="img-thumbnail" id="previewBannerImage">
-                  <button type="button" class="btn btn-sm btn-danger remove-image" data-target="bannerImage" data-preview="previewBannerImage">
-                    <i class="bx bx-trash"></i>
-                  </button>
-                </div>
+          
+          <div class="row g-4  m-4">
+            <!-- Banner Name -->
+            <div class="col-md-6">
+              <label for="bannerName" class="form-label fw-semibold">
+                <i class="bx bx-tag me-1 text-primary"></i>Banner Name <span class="text-danger">*</span>
+              </label>
+              <input type="text" class="form-control form-control-lg {% if form.name.errors %}is-invalid{% endif %}"
+                    id="bannerName" name="name" value="{{ form.name.value|default:'' }}" placeholder="e.g., Summer Sale Banner" required>
+              {% if form.name.errors %}
+              <div class="invalid-feedback">{{ form.name.errors.0 }}</div>
               {% else %}
-                <div class="image-wrapper">
-                  <img src="" class="img-thumbnail" id="previewBannerImage" style="display: none;">
+              <div class="form-text">Give your banner a unique, descriptive name</div>
+              {% endif %}
+            </div>
+
+            <!-- Banner Series -->
+            <div class="col-md-6">
+              <label for="bannerSeries" class="form-label fw-semibold">
+                <i class="bx bx-sort me-1 text-primary"></i>Banner Series <span class="text-danger">*</span>
+              </label>
+              <input type="number" class="form-control form-control-lg {% if form.series.errors %}is-invalid{% endif %}"
+                    id="bannerSeries" name="series" value="{{ form.series.value|default:'' }}" placeholder="e.g., 1, 2, 3" min="1" required>
+              {% if form.series.errors %}
+              <div class="invalid-feedback">{{ form.series.errors.0 }}</div>
+              {% else %}
+              <div class="form-text">Series 1 = Main Carousel, 2 = Side Banner 1, 3 = Side Banner 2</div>
+              {% endif %}
+            </div>
+
+            <!-- Banner Image with Preview -->
+            <div class="col-12">
+              <label for="bannerImage" class="form-label fw-semibold">
+                <i class="bx bx-image me-1 text-primary"></i>Banner Image <span class="text-danger">*</span>
+              </label>
+              
+              <!-- Custom file input with preview -->
+              <div class="image-upload-container">
+                <input type="file" 
+                       name="image" 
+                       id="bannerImage" 
+                       class="d-none" 
+                       accept="image/*">
+                
+                <div class="upload-area p-4 border-2 border-dashed rounded-3 text-center" 
+                     id="uploadArea"
+                     style="cursor: pointer; border-color: {% if form.image.errors %}var(--md-sys-color-error){% else %}#e2e8f0{% endif %};">
+                  
+                  <!-- Preview container -->
+                  <div id="imagePreview" style="{% if not banner.image %}display: none;{% endif %}">
+                    <img id="previewImg" 
+                         src="{% if banner and banner.image %}{{ banner.image.url }}{% else %}#{% endif %}"
+                         alt="Preview" 
+                         class="img-fluid rounded-3 mb-3" 
+                         style="max-height: 200px; object-fit: contain;">
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                      <button type="button" class="btn btn-sm btn-outline-primary" id="changeImageBtn">
+                        <i class="bx bx-refresh me-1"></i>Change Image
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-danger" id="removeImageBtn">
+                        <i class="bx bx-trash me-1"></i>Remove
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Upload placeholder -->
+                  <div id="uploadPlaceholder" style="{% if banner and banner.image %}display: none;{% endif %}">
+                    <i class="bx bx-cloud-upload" style="font-size: 48px; color: var(--md-sys-color-primary);"></i>
+                    <p class="mb-2 fw-medium">Click to upload banner image</p>
+                    <small class="text-muted">or drag and drop (JPG, PNG, GIF - Recommended: 1920x600px)</small>
+                  </div>
                 </div>
+                
+                <!-- Hidden field to track if image was removed -->
+                <input type="hidden" name="image_removed" id="imageRemoved" value="false">
+              </div>
+              
+              {% if form.image.errors %}
+                <div class="text-danger mt-1 small">
+                  {% for error in form.image.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- NEW FIELDS - Text Content -->
+
+            <!-- Tagline -->
+            <div class="col-md-6">
+              <label for="tagline" class="form-label fw-semibold">
+                <i class="bx bx-purchase-tag me-1 text-primary"></i>Tagline
+              </label>
+              <input type="text" class="form-control form-control-lg {% if form.tagline.errors %}is-invalid{% endif %}"
+                    id="tagline" name="tagline" value="{{ form.tagline.value|default:'' }}" placeholder="e.g., 100% natural">
+              {% if form.tagline.errors %}
+              <div class="invalid-feedback">{{ form.tagline.errors.0 }}</div>
+              {% else %}
+              <div class="form-text">Short promotional text above the main title</div>
+              {% endif %}
+            </div>
+
+            <!-- Button Text -->
+            <div class="col-md-6">
+              <label for="buttonText" class="form-label fw-semibold">
+                <i class="bx bx-pointer me-1 text-primary"></i>Button Text
+              </label>
+              <input type="text" class="form-control form-control-lg {% if form.button_text.errors %}is-invalid{% endif %}"
+                    id="buttonText" name="button_text" value="{{ form.button_text.value|default:'Get Info' }}" placeholder="e.g., Shop Now">
+              {% if form.button_text.errors %}
+              <div class="invalid-feedback">{{ form.button_text.errors.0 }}</div>
+              {% else %}
+              <div class="form-text">Text displayed on the call-to-action button</div>
+              {% endif %}
+            </div>
+
+            <!-- Title Main -->
+            <div class="col-md-6">
+              <label for="titleMain" class="form-label fw-semibold">
+                <i class="bx bx-heading me-1 text-primary"></i>Title (Main)
+              </label>
+              <input type="text" class="form-control form-control-lg {% if form.title_main.errors %}is-invalid{% endif %}"
+                    id="titleMain" name="title_main" value="{{ form.title_main.value|default:'' }}" placeholder="e.g., Fresh Smoothie">
+              {% if form.title_main.errors %}
+              <div class="invalid-feedback">{{ form.title_main.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Title Highlight -->
+            <div class="col-md-6">
+              <label for="titleHighlight" class="form-label fw-semibold">
+                <i class="bx bx-highlight me-1 text-primary"></i>Title (Highlight)
+              </label>
+              <input type="text" class="form-control form-control-lg {% if form.title_highlight.errors %}is-invalid{% endif %}"
+                    id="titleHighlight" name="title_highlight" value="{{ form.title_highlight.value|default:'' }}" placeholder="e.g., & Summer Juice">
+              {% if form.title_highlight.errors %}
+              <div class="invalid-feedback">{{ form.title_highlight.errors.0 }}</div>
+              {% else %}
+              <div class="form-text">Highlighted part of the title (often in different color)</div>
+              {% endif %}
+            </div>
+
+            <!-- Subtitle -->
+            <div class="col-12">
+              <label for="subtitle" class="form-label fw-semibold">
+                <i class="bx bx-text me-1 text-primary"></i>Subtitle
+              </label>
+              <textarea class="form-control form-control-lg {% if form.subtitle.errors %}is-invalid{% endif %}"
+                      id="subtitle" name="subtitle" rows="2" placeholder="e.g., Lorem ipsum dolor sit amet, consectetur adipiscing elit.">{{ form.subtitle.value|default:'' }}</textarea>
+              {% if form.subtitle.errors %}
+              <div class="invalid-feedback">{{ form.subtitle.errors.0 }}</div>
               {% endif %}
             </div>
           </div>
 
-          <!-- NEW FIELDS START HERE -->
-
-          <div class="mb-3">
-            <label for="tagline" class="form-label">Tagline</label>
-            <input type="text" class="form-control {% if form.tagline.errors %}is-invalid{% endif %}"
-                  id="tagline" name="tagline" value="{{ form.tagline.value|default:'' }}">
-            <div class="invalid-feedback">{{ form.tagline.errors.0 }}</div>
-          </div>
-
-          <div class="mb-3">
-            <label for="titleMain" class="form-label">Title (Main)</label>
-            <input type="text" class="form-control {% if form.title_main.errors %}is-invalid{% endif %}"
-                  id="titleMain" name="title_main" value="{{ form.title_main.value|default:'' }}">
-            <div class="invalid-feedback">{{ form.title_main.errors.0 }}</div>
-          </div>
-
-          <div class="mb-3">
-            <label for="titleHighlight" class="form-label">Title (Highlight)</label>
-            <input type="text" class="form-control {% if form.title_highlight.errors %}is-invalid{% endif %}"
-                  id="titleHighlight" name="title_highlight" value="{{ form.title_highlight.value|default:'' }}">
-            <div class="invalid-feedback">{{ form.title_highlight.errors.0 }}</div>
-          </div>
-
-          <div class="mb-3">
-            <label for="subtitle" class="form-label">Subtitle</label>
-            <input type="text" class="form-control {% if form.subtitle.errors %}is-invalid{% endif %}"
-                  id="subtitle" name="subtitle" value="{{ form.subtitle.value|default:'' }}">
-            <div class="invalid-feedback">{{ form.subtitle.errors.0 }}</div>
-          </div>
-
-          <div class="mb-3">
-            <label for="buttonText" class="form-label">Button Text</label>
-            <input type="text" class="form-control {% if form.button_text.errors %}is-invalid{% endif %}"
-                  id="buttonText" name="button_text" value="{{ form.button_text.value|default:'Get Info' }}">
-            <div class="invalid-feedback">{{ form.button_text.errors.0 }}</div>
-          </div>
-
           <!-- Form Buttons -->
-          <div class="mt-4">
-            <button type="submit" class="btn btn-primary me-2">
-              <i class="bx bx-save me-1"></i> {% if banner %}Update{% else %}Save{% endif %} Banner
+          <div class="mt-5 d-flex gap-3 m-4">
+            <button type="submit" class="md-filled-button px-5">
+              <i class="bx bx-save me-2"></i> {% if banner %}Update{% else %}Save{% endif %} Banner
             </button>
-            <a href="{% url 'banner_list' %}" class="btn btn-outline-secondary">
-              <i class="bx bx-arrow-back me-1"></i> Cancel
+            <a href="{% url 'banner_list' %}" class="btn btn-outline-secondary rounded-pill px-5">
+              <i class="bx bx-x me-2"></i> Cancel
             </a>
           </div>
         </form>
-
-
-
       </div>
     </div>
   </div>
 </div>
 
 <style>
-  .image-preview-container {
-    display: flex;
-    justify-content: flex-start;
+  .border-2 { border-width: 2px !important; }
+  .border-dashed { border-style: dashed !important; }
+  
+  .upload-area {
+    transition: all 0.3s ease;
+    background: var(--ocean-ultra-light);
   }
   
-  .image-wrapper {
-    position: relative;
-    width: 300px;
-    height: 150px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #f8f9fa;
-    overflow: hidden;
+  .upload-area:hover {
+    background-color: var(--ocean-light);
+    border-color: var(--ocean-primary) !important;
   }
   
-  .image-wrapper img {
+  .image-upload-container {
+    width: 100%;
+  }
+  
+  #previewImg {
     max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+    max-height: 200px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
   }
   
-  .remove-image {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 25px;
-    height: 25px;
-    padding: 0;
-    border-radius: 50%;
-    display: none;
-    align-items: center;
-    justify-content: center;
+  .btn-outline-primary {
+    border: 1px solid var(--ocean-primary);
+    color: var(--ocean-primary);
+    background: transparent;
+    border-radius: 20px;
+    padding: 0.5rem 1.5rem;
+    transition: all 0.3s ease;
   }
   
-  .image-wrapper:hover .remove-image {
-    display: flex;
+  .btn-outline-primary:hover {
+    background: var(--ocean-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .btn-outline-danger {
+    border: 1px solid #dc3545;
+    color: #dc3545;
+    background: transparent;
+    border-radius: 20px;
+    padding: 0.5rem 1.5rem;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-outline-danger:hover {
+    background: #dc3545;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .form-control, .form-select {
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    background: white;
+  }
+  
+  .form-control:focus, .form-select:focus {
+    border-color: var(--ocean-primary);
+    box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.08);
+    outline: none;
+  }
+  
+  .form-control.is-invalid {
+    border-color: #dc3545;
+  }
+  
+  .invalid-feedback {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+  
+  .form-text {
+    color: var(--text-light);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+  
+  .form-label {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  
+  .alert-danger {
+    background-color: rgba(220, 53, 69, 0.1);
+    border: 1px solid rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+  }
+  
+  .alert-danger ul {
+    padding-left: 1.5rem;
+    margin-top: 0.5rem;
+  }
+  
+  .btn-outline-secondary {
+    border: 1px solid var(--divider);
+    color: var(--text-secondary);
+    background: transparent;
+    border-radius: 20px;
+    padding: 0.75rem 2rem;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-outline-secondary:hover {
+    background: var(--ocean-ultra-light);
+    color: var(--text-primary);
+    border-color: var(--text-light);
   }
 </style>
 
 <script>
-  // Image preview functionality
-  function previewImage(input, previewId) {
-    const file = input.files[0];
+document.addEventListener("DOMContentLoaded", function() {
+  // Image Upload Preview Logic
+  const fileInput = document.getElementById('bannerImage');
+  const uploadArea = document.getElementById('uploadArea');
+  const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+  const imagePreview = document.getElementById('imagePreview');
+  const previewImg = document.getElementById('previewImg');
+  const changeImageBtn = document.getElementById('changeImageBtn');
+  const removeImageBtn = document.getElementById('removeImageBtn');
+  const imageRemoved = document.getElementById('imageRemoved');
+  
+  // Show preview function
+  function showPreview(file) {
     if (file) {
       const reader = new FileReader();
       reader.onload = function(e) {
-        const preview = document.getElementById(previewId);
-        preview.src = e.target.result;
-        preview.style.display = "block";
-        
-        // Show remove button
-        const removeBtn = preview.parentElement.querySelector('.remove-image');
-        if (removeBtn) removeBtn.style.display = "flex";
+        previewImg.src = e.target.result;
+        uploadPlaceholder.style.display = 'none';
+        imagePreview.style.display = 'block';
+        imageRemoved.value = 'false';
       }
       reader.readAsDataURL(file);
     }
   }
-
-  // Remove image functionality
-  document.querySelectorAll('.remove-image').forEach(btn => {
-    btn.addEventListener('click', function() {
-      const inputId = this.getAttribute('data-target');
-      const previewId = this.getAttribute('data-preview');
-      
-      // Clear file input
-      document.getElementById(inputId).value = '';
-      
-      // Hide preview
-      document.getElementById(previewId).style.display = 'none';
-      this.style.display = 'none';
-      
-      // For existing images, add a hidden field to mark for deletion
-      if (document.getElementById(previewId).src.includes('/media/')) {
-        const deleteInput = document.createElement('input');
-        deleteInput.type = 'hidden';
-        deleteInput.name = 'image-clear';
-        deleteInput.value = 'on';
-        this.parentNode.appendChild(deleteInput);
+  
+  // File input change event
+  if (fileInput) {
+    fileInput.addEventListener('change', function(e) {
+      if (this.files && this.files[0]) {
+        showPreview(this.files[0]);
       }
     });
-  });
+  }
+  
+  // Click on upload area
+  if (uploadArea) {
+    uploadArea.addEventListener('click', function(e) {
+      if (e.target.closest('button')) return;
+      if (fileInput) fileInput.click();
+    });
+  }
+  
+  // Change image button
+  if (changeImageBtn) {
+    changeImageBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (fileInput) fileInput.click();
+    });
+  }
+  
+  // Remove image button
+  if (removeImageBtn) {
+    removeImageBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (fileInput) fileInput.value = '';
+      uploadPlaceholder.style.display = 'block';
+      imagePreview.style.display = 'none';
+      imageRemoved.value = 'true';
+      previewImg.src = '#';
+    });
+  }
+  
+  // Drag and drop functionality
+  if (uploadArea) {
+    uploadArea.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      this.style.borderColor = 'var(--ocean-primary)';
+      this.style.backgroundColor = 'rgba(30, 136, 229, 0.05)';
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#e2e8f0';
+      this.style.backgroundColor = '';
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#e2e8f0';
+      this.style.backgroundColor = '';
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0 && files[0].type.startsWith('image/') && fileInput) {
+        fileInput.files = files;
+        showPreview(files[0]);
+      }
+    });
+  }
 
   // Auto-dismiss toast messages after 5 seconds
-  document.addEventListener('DOMContentLoaded', function() {
-    var toastElements = document.querySelectorAll('.toast');
+  var toastElements = document.querySelectorAll('.toast');
+  if (toastElements.length > 0) {
     toastElements.forEach(function(toastEl) {
-      setTimeout(function() {
-        var toast = bootstrap.Toast.getInstance(toastEl);
-        if (toast) {
-          toast.hide();
-        }
-      }, 5000);
+      var toast = new bootstrap.Toast(toastEl, { delay: 5000 });
+      toast.show();
+      
+      toastEl.addEventListener('hidden.bs.toast', function() {
+        this.remove();
+      });
     });
-  });
+  }
+});
 </script>
 
 {% endblock %}

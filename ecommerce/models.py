@@ -47,11 +47,14 @@ class CustomerAddress(models.Model):
         return f"{self.user.username} - {self.address_type}"
 
 
+from decimal import Decimal
+
 class Cart(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='cart')
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    quantity = models.DecimalField(max_digits=6, decimal_places=2, validators=[MinValueValidator(0.01)])
-    
+    quantity = models.DecimalField(max_digits=6, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
+    is_cleaned = models.BooleanField(default=False)  # Fish specific
+    special_preparation = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -64,8 +67,43 @@ class Cart(models.Model):
 
     @property
     def total_price(self):
-        return self.product.final_price * float(self.quantity)
+        """Calculate total price as Decimal (fix for Decimal * float error)"""
+        try:
+            # Convert quantity to Decimal if it's not already
+            quantity = self.quantity
+            if not isinstance(quantity, Decimal):
+                quantity = Decimal(str(quantity))
+            
+            # Get final price from product and ensure it's Decimal
+            final_price = self.product.final_price
+            if not isinstance(final_price, Decimal):
+                final_price = Decimal(str(final_price))
+            
+            # Multiply two Decimals
+            return final_price * quantity
+        except (TypeError, ValueError, DecimalException):
+            return Decimal('0')
 
+    @property
+    def display_quantity(self):
+        """Format quantity based on unit"""
+        unit = self.product.unit
+        try:
+            quantity = float(self.quantity)
+            if unit == 'g':
+                if quantity >= 1000:
+                    return f"{quantity/1000:.2f} kg"
+                return f"{quantity} g"
+            elif unit == 'kg':
+                return f"{quantity} kg"
+            elif unit == 'piece':
+                return f"{int(quantity)} piece{'s' if quantity > 1 else ''}"
+            elif unit == 'dozen':
+                return f"{quantity} dozen"
+            else:
+                return f"{quantity} {unit}"
+        except (TypeError, ValueError):
+            return f"{self.quantity} {unit}"
 
 class Wishlist(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='wishlist')

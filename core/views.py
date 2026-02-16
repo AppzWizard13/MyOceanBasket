@@ -66,7 +66,6 @@ class BusinessDetailsUpdateView(SuccessMessageMixin, UpdateView):
         context['title'] = 'Update Business Details'
         return context
 
-
 class BusinessDetailsView(SuccessMessageMixin, UpdateView):
     """
     Combined create/update view for BusinessDetails.
@@ -103,7 +102,30 @@ class BusinessDetailsView(SuccessMessageMixin, UpdateView):
         """
         return self.success_message % {'verb': self.verbs[self.created]}
 
-
+    # FIXED: Add error handling with messages
+    def post(self, request, *args, **kwargs):
+        """
+        Handle POST requests with error messages.
+        """
+        self.object = self.get_object()
+        form = self.get_form()
+        
+        if form.is_valid():
+            response = self.form_valid(form)
+            # Success message is already handled by SuccessMessageMixin
+            return response
+        else:
+            # Add error messages for each field error
+            for field, errors in form.errors.items():
+                for error in errors:
+                    if field == '__all__':
+                        messages.error(request, f"Error: {error}")
+                    else:
+                        field_label = form.fields[field].label if field in form.fields else field
+                        messages.error(request, f"{field_label}: {error}")
+            
+            # Return the form with errors
+            return self.form_invalid(form)
 class ConfigurationCreateView(LoginRequiredMixin, CreateView):
     """
     View for creating new configuration entries.

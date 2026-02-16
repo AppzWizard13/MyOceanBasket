@@ -3,7 +3,7 @@
 
 {% block content %}
 <!-- Load custom theme CSS -->
- <link rel="stylesheet" href="{% static 'mob-custom/theme.css' %}"> 
+<link rel="stylesheet" href="{% static 'mob-custom/theme.css' %}"> 
 <link rel="stylesheet" href="{% static 'mob-custom/theme-enh1.css' %}"> 
 
 <div class="content-wrapper">
@@ -36,29 +36,6 @@
       </div>
     </div>
 
-    <!-- Enhanced Toast Messages -->
-    {% if messages %}
-    <div class="position-fixed top-0 end-0 p-4" style="z-index: 1060">
-      {% for message in messages %}
-      <div class="toast align-items-center border-0 rounded-3 shadow-xl" 
-           style="background: {% if message.tags == 'error' %}#fef2f2{% else %}#f0fdf4{% endif %}; 
-                  border-left: 5px solid {% if message.tags == 'error' %}#ef4444{% else %}#22c55e{% endif %} !important;" 
-           role="alert" data-bs-autohide="true" data-bs-delay="5000">
-        <div class="d-flex w-100">
-          <div class="toast-body d-flex align-items-center gap-3 p-4">
-            <div class="rounded-circle p-2" style="background: {% if message.tags == 'error' %}rgba(239,68,68,0.15){% else %}rgba(34,197,94,0.15){% endif %}; 
-                         width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
-              <i class="bx {% if message.tags == 'error' %}bx-error-circle{% else %}bx-check-circle{% endif %}" 
-                 style="font-size: 20px; color: {% if message.tags == 'error' %}#ef4444{% else %}#22c55e{% endif %}"></i>
-            </div>
-            <span class="fw-medium fs-6">{{ message }}</span>
-          </div>
-          <button type="button" class="btn-close me-3 m-auto opacity-75" data-bs-dismiss="toast"></button>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
 
     <!-- Main Form Card -->
     <div class="row g-5">
@@ -165,7 +142,7 @@
               </div>
               {% endif %}
 
-              <!-- Action Buttons -->
+              <!-- Action Buttons - Normal Submit, No AJAX -->
               <div class="d-flex justify-content-end gap-3 flex-wrap mt-5 pt-4 border-top" style="border-color: #e8f0fe;">
                 <a href="{% url 'user_list' %}" class="md-outlined-button px-6 py-3">
                   <i class="bx bx-arrow-back me-2"></i>Cancel
@@ -183,47 +160,171 @@
   </div>
 </div>
 
-<script>
-// Material Design Form + Checkbox Interactions
-document.addEventListener("DOMContentLoaded", function() {
-  // Auto-show toasts
-  document.querySelectorAll('.toast').forEach(toastEl => {
-    new bootstrap.Toast(toastEl, { delay: 6000 }).show();
-  });
+<!-- Additional Styles for Messages -->
+<style>
+.messages-section .alert {
+  animation: slideIn 0.3s ease-out;
+  border: none;
+  padding: 1rem;
+}
 
-  // Style regular form fields
-  document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), select, textarea').forEach(field => {
-    if (field.type === 'hidden' || field.type === 'file') return;
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Ensure proper styling for regular form fields */
+input:not([type="checkbox"]):not([type="radio"]), 
+select, 
+textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e8f0fe;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  background: white;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus, 
+select:focus, 
+textarea:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.15);
+  background: #fafbff;
+  outline: none;
+  transform: translateY(-2px);
+}
+
+/* Material Design Checkbox Styling */
+.md-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  padding: 8px 0;
+}
+
+.checkbox-container {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+}
+
+.checkbox-container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.md-checkbox-checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 20px;
+  width: 20px;
+  background-color: white;
+  border: 2px solid #cbd5e1;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.checkbox-container:hover input ~ .md-checkbox-checkmark {
+  border-color: #1976d2;
+  background-color: #f0f7ff;
+}
+
+.checkbox-container input:checked ~ .md-checkbox-checkmark {
+  background-color: #1976d2;
+  border-color: #1976d2;
+}
+
+.md-checkbox-checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.checkbox-container input:checked ~ .md-checkbox-checkmark:after {
+  display: block;
+}
+
+.checkbox-text {
+  color: #1e293b;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+/* Divider styling */
+.md-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.divider-line {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #1976d2, transparent);
+}
+
+.divider-text {
+  color: #1976d2;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+</style>
+
+<script>
+// Material Design Form + Checkbox Interactions - Normal Django Submit
+document.addEventListener("DOMContentLoaded", function() {
+  // Style regular form fields - No AJAX submit behavior
+  document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea').forEach(field => {
+    if (field.type === 'hidden') return;
     
-    field.classList.add('form-control', 'md-field');
     const wrapper = field.closest('.md-field-wrapper');
     if (wrapper) {
       field.addEventListener('focus', function() {
         wrapper.classList.add('focused');
-        field.style.borderColor = '#1976d2';
-        field.style.boxShadow = '0 0 0 4px rgba(25, 118, 210, 0.15)';
-        field.style.background = '#fafbff';
-        field.style.transform = 'translateY(-2px)';
       });
       
       field.addEventListener('blur', function() {
         wrapper.classList.remove('focused');
-        field.style.borderColor = '#e8f0fe';
-        field.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)';
-        field.style.background = 'white';
-        field.style.transform = '';
       });
     }
   });
 
-  // Button loading state
-  const submitBtn = document.querySelector('button[type="submit"]');
-  if (submitBtn) {
-    submitBtn.addEventListener('click', function() {
-      this.innerHTML = '<i class="bx bx-loader-alt bx-spin me-2"></i>Processing...';
-      this.disabled = true;
+  // Auto-dismiss alerts after 5 seconds
+  setTimeout(function() {
+    document.querySelectorAll('.alert').forEach(alert => {
+      if (alert) {
+        const bsAlert = new bootstrap.Alert(alert);
+        bsAlert.close();
+      }
     });
-  }
+  }, 5000);
+
+  // Remove any AJAX/loading behavior from submit button
+  // The form will now submit normally through Django
 });
 </script>
 

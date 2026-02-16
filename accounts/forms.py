@@ -134,6 +134,7 @@ class CustomUserForm(UserCreationForm):
 class UserEditForm(forms.ModelForm):
     """Form for editing existing users with optional password change"""
     
+    # Optional password fields (not in Meta.fields)
     password1 = forms.CharField(
         required=False,
         widget=forms.PasswordInput(attrs={
@@ -153,74 +154,37 @@ class UserEditForm(forms.ModelForm):
 
     class Meta:
         model = CustomUser
+        # Removed 'password1', 'password2' (virtual) and 'package' (as requested)
         fields = [
             'first_name', 'last_name', 'phone_number', 'email', 'staff_role',
             'address', 'city', 'state', 'pincode', 'date_of_birth', 'gender',
-            'is_active', 'is_staff', 'password1', 'password2',
+            'is_active', 'is_staff'
         ]
         widgets = {
-            'first_name': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter First Name'
-            }),
-            'last_name': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter Last Name'
-            }),
-            'phone_number': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter Phone Number'
-            }),
-            'email': forms.EmailInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter Email'
-            }),
-            'address': forms.Textarea(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter Address',
-                'rows': 2
-            }),
-            'city': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter City'
-            }),
-            'state': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter State'
-            }),
-            'pincode': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter Pincode'
-            }),
-            'date_of_birth': forms.DateInput(attrs={
-                'type': 'date',
-                'class': 'form-control'
-            }),
-            'gender': forms.Select(attrs={
-                'class': 'form-control'
-            }, choices=GenderChoice.choices),
-            'staff_role': forms.Select(attrs={
-                'class': 'form-control'
-            }, choices=StaffRoleChoice.choices),
-            'is_active': forms.CheckboxInput(attrs={
-                'class': 'form-check-input'
-            }),
-            'is_staff': forms.CheckboxInput(attrs={
-                'class': 'form-check-input'
-            }),
+            'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter First Name'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Last Name'}),
+            'phone_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Phone Number'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Enter Email'}),
+            'address': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Enter Address', 'rows': 2}),
+            'city': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter City'}),
+            'state': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter State'}),
+            'pincode': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Pincode'}),
+            'date_of_birth': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'gender': forms.Select(attrs={'class': 'form-control'}, choices=GenderChoice.choices),
+            'staff_role': forms.Select(attrs={'class': 'form-control'}, choices=StaffRoleChoice.choices),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_staff': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
-    def clean_password2(self):
-        password1 = self.cleaned_data.get('password1')
-        password2 = self.cleaned_data.get('password2')
+    def clean(self):
+        cleaned_data = super().clean()
+        p1 = cleaned_data.get("password1")
+        p2 = cleaned_data.get("password2")
 
-        if password1 and not password2:
-            raise forms.ValidationError("Please confirm your new password.")
-        if password2 and not password1:
-            raise forms.ValidationError("Please enter a new password first.")
-        if password1 and password2 and password1 != password2:
-            raise forms.ValidationError("Passwords do not match.")
-        return password2
+        if p1 or p2:
+            if p1 != p2:
+                raise forms.ValidationError("Passwords do not match.")
+        return cleaned_data
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -231,24 +195,26 @@ class UserEditForm(forms.ModelForm):
             user.save()
         return user
 
-
 class MemberRegistrationForm(CustomUserForm):
     """Form specifically for member registration"""
     
     class Meta(CustomUserForm.Meta):
-        base_fields = CustomUserForm.Meta.fields + ['package']
-        fields = [f for f in base_fields if f not in ['is_active', 'is_staff', 'on_subscription']]
-        widgets = CustomUserForm.Meta.widgets.copy()
-        widgets['package'] = forms.Select(attrs={'class': 'form-control'})
-        widgets['staff_role'] = forms.HiddenInput()
-
+        # Explicitly define what you WANT to keep, 
+        # and ensure 'package' is nowhere in this list.
+        fields = [
+            "first_name", "last_name", "country_code", "phone_number", 
+            "email", "staff_role", "address", "city", "state", "pincode", 
+            "date_of_birth", "gender"
+        ]
+        
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['staff_role'].initial = 'Member'
-        self.fields['staff_role'].required = False
-        self.fields['staff_role'].label = ""  # hides the label text
-        self.fields['package'].required = True
-
+        # Safely set up staff_role
+        if 'staff_role' in self.fields:
+            self.fields['staff_role'].widget = forms.HiddenInput()
+            self.fields['staff_role'].initial = 'Member'
+            self.fields['staff_role'].required = False
+            self.fields['staff_role'].label = ""
 
 class CustomerRegistrationForm(forms.ModelForm):
     """Form for registering customers"""

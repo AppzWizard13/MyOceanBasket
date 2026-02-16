@@ -1,17 +1,20 @@
 from django import forms
 from .models import BusinessDetails
+from datetime import datetime
 
 class BusinessDetailsForm(forms.ModelForm):
-    # Removed DAY_CHOICES and MultipleChoiceField for closed_days
-    
     # Customizing time fields to use time picker
     opening_time = forms.TimeField(
-        widget=forms.TimeInput(attrs={'type': 'time'}),
-        help_text="Opening time (same for all working days)"
+        widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-control md-field'}),
+        required=False,
+        help_text="Opening time (same for all working days)",
+        input_formats=['%H:%M', '%H:%M:%S', '%I:%M %p']  # Add supported formats
     )
     closing_time = forms.TimeField(
-        widget=forms.TimeInput(attrs={'type': 'time'}),
-        help_text="Closing time (same for all working days)"
+        widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-control md-field'}),
+        required=False,
+        help_text="Closing time (same for all working days)",
+        input_formats=['%H:%M', '%H:%M:%S', '%I:%M %p']  # Add supported formats
     )
     
     # Changed closed_days to CharField with max_length=20
@@ -19,7 +22,8 @@ class BusinessDetailsForm(forms.ModelForm):
         required=False,
         max_length=20,
         widget=forms.TextInput(attrs={
-            'placeholder': 'e.g. Sunday, Monday or Sun, Mon'
+            'placeholder': 'e.g. Sunday, Monday or Sun, Mon',
+            'class': 'form-control md-field'
         }),
         help_text="Enter closed days (max 20 characters)"
     )
@@ -28,21 +32,25 @@ class BusinessDetailsForm(forms.ModelForm):
         model = BusinessDetails
         fields = '__all__'
         widgets = {
-            'offline_address': forms.Textarea(attrs={'rows': 3}),
-            'company_tagline': forms.TextInput(attrs={'placeholder': 'Your company tagline'}),
-            'gstn': forms.TextInput(attrs={'placeholder': 'xxxxxxxxxxxxxxx'}),
-            'company_instagram': forms.TextInput(attrs={'placeholder': 'xxxxxxxxxxxxxxx'}),
-            'company_facebook': forms.TextInput(attrs={'placeholder': 'xxxxxxxxxxxxxxx'}),
-            'company_email_ceo': forms.TextInput(attrs={'placeholder': 'xxxxxxxxxxxxxxx'}),
-            'info_mobile': forms.TextInput(attrs={'placeholder': '+1234567890'}),
-            'complaint_mobile': forms.TextInput(attrs={'placeholder': '+1234567890'}),
-            'sales_mobile': forms.TextInput(attrs={'placeholder': '+1234567890'}),
-            'map_location': forms.URLInput(attrs={'placeholder': 'https://maps.google.com/...'}),
-            'company_logo': forms.FileInput(attrs={'accept': 'image/*'}),
-            'company_logo_svg': forms.FileInput(attrs={'accept': 'image/svg+xml'}),
-            'company_favicon': forms.FileInput(attrs={'accept': 'image/*'}),
-            'breadcrumb_image': forms.FileInput(attrs={'accept': 'image/*'}),
-            'about_page_image': forms.FileInput(attrs={'accept': 'image/*'}),
+            'offline_address': forms.Textarea(attrs={'rows': 3, 'class': 'form-control md-field'}),
+            'company_name': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': 'Enter company name'}),
+            'company_tagline': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': 'Your company tagline'}),
+            'gstn': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': 'xxxxxxxxxxxxxxx'}),
+            'company_instagram': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': 'https://instagram.com/...'}),
+            'company_facebook': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': 'https://facebook.com/...'}),
+            'company_email_ceo': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': 'ceo@company.com'}),
+            'info_mobile': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': '+1234567890'}),
+            'info_email': forms.EmailInput(attrs={'class': 'form-control md-field', 'placeholder': 'info@company.com'}),
+            'complaint_mobile': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': '+1234567890'}),
+            'complaint_email': forms.EmailInput(attrs={'class': 'form-control md-field', 'placeholder': 'complaint@company.com'}),
+            'sales_mobile': forms.TextInput(attrs={'class': 'form-control md-field', 'placeholder': '+1234567890'}),
+            'sales_email': forms.EmailInput(attrs={'class': 'form-control md-field', 'placeholder': 'sales@company.com'}),
+            'map_location': forms.URLInput(attrs={'class': 'form-control md-field', 'placeholder': 'https://maps.google.com/...'}),
+            'company_logo': forms.FileInput(attrs={'accept': 'image/*', 'class': 'form-control md-field'}),
+            'company_logo_svg': forms.FileInput(attrs={'accept': 'image/svg+xml', 'class': 'form-control md-field'}),
+            'company_favicon': forms.FileInput(attrs={'accept': 'image/*', 'class': 'form-control md-field'}),
+            'breadcrumb_image': forms.FileInput(attrs={'accept': 'image/*', 'class': 'form-control md-field'}),
+            'about_page_image': forms.FileInput(attrs={'accept': 'image/*', 'class': 'form-control md-field'}),
         }
         help_texts = {
             'company_logo_svg': 'Upload SVG version of your logo for better quality',
@@ -53,63 +61,51 @@ class BusinessDetailsForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Ensure required fields
-        required_fields = [
-            'company_name', 'info_mobile', 'info_email', 'gstn',
-            'company_instagram', 'company_facebook', 'company_email_ceo',
-            'complaint_mobile', 'complaint_email',
-            'sales_mobile', 'sales_email', 'company_logo_svg',
-            'breadcrumb_image', 'about_page_image'
-        ]
-        
-        for field in required_fields:
-            if field in self.fields:
-                self.fields[field].required = True
-
-        # FIXED: Safe time field handling (handles both TimeField & CharField)
+        # Set initial values for time fields
         if self.instance and self.instance.pk:
-            # Opening time - safe handling
-            opening_time = getattr(self.instance, 'opening_time', None)
-            if opening_time:
-                if hasattr(opening_time, 'strftime'):  # TimeField/datetime
-                    self.fields['opening_time'].initial = opening_time.strftime('%H:%M')
-                else:  # CharField (string)
-                    self.fields['opening_time'].initial = str(opening_time)
+            # Opening time
+            if self.instance.opening_time:
+                self.fields['opening_time'].initial = self.instance.opening_time.strftime('%H:%M')
             
-            # Closing time - safe handling  
-            closing_time = getattr(self.instance, 'closing_time', None)
-            if closing_time:
-                if hasattr(closing_time, 'strftime'):  # TimeField/datetime
-                    self.fields['closing_time'].initial = closing_time.strftime('%H:%M')
-                else:  # CharField (string)
-                    self.fields['closing_time'].initial = str(closing_time)
+            # Closing time
+            if self.instance.closing_time:
+                self.fields['closing_time'].initial = self.instance.closing_time.strftime('%H:%M')
         else:
             # Set default values for new instances
             self.fields['opening_time'].initial = '09:00'
             self.fields['closing_time'].initial = '17:00'
-
         
+        # Make all fields optional (since model has null=True, blank=True)
+        for field_name, field in self.fields.items():
+            field.required = False
+
     def clean(self):
         cleaned_data = super().clean()
+        
+        # Get time values (they should already be time objects from forms.TimeField)
         opening_time = cleaned_data.get('opening_time')
         closing_time = cleaned_data.get('closing_time')
         
-        # Validate that closing time is after opening time
-        if opening_time and closing_time and opening_time >= closing_time:
-            raise forms.ValidationError(
-                "Closing time must be after opening time"
-            )
+        # Debug print to see what we're getting
+        print(f"Opening time: {opening_time} (type: {type(opening_time)})")
+        print(f"Closing time: {closing_time} (type: {type(closing_time)})")
+        
+        # Validate that closing time is after opening time (only if both are provided)
+        if opening_time and closing_time:
+            if opening_time >= closing_time:
+                raise forms.ValidationError(
+                    "Closing time must be after opening time"
+                )
         
         return cleaned_data
     
-    def clean_closed_days(self):
-        # No need to convert list to string anymore since we're using CharField directly
-        closed_days = self.cleaned_data.get('closed_days', '')
-        if len(closed_days) > 20:
-            raise forms.ValidationError(
-                "Closed days must be 20 characters or less"
-            )
-        return closed_days
+    # def clean_closed_days(self):
+    #     closed_days = self.cleaned_data.get('closed_days', '')
+    #     if closed_days and len(closed_days) > 20:
+    #         raise forms.ValidationError(
+    #             "Closed days must be 20 characters or less"
+    #         )
+    #     return closed_days
     
 
 from django import forms

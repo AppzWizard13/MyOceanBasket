@@ -8,9 +8,19 @@ urlpatterns = [
     path('addresses/', views.CustomerAddressListView.as_view(), name='customer_address_list'),
     path('addresses/<int:id>/delete/', views.CustomerAddressDeleteView.as_view(), name='customer_address_delete'),
     
-    # Carts
+    # ADMIN CART
     path('carts/', views.CartListView.as_view(), name='cart_list'),
     path('carts/<int:id>/delete/', views.CartDeleteView.as_view(), name='cart_delete'),
+
+
+
+
+
+    # USER CART
+    path('cart/', views.UserCartListView.as_view(), name='cart'),
+    path('update/', views.CartUpdateView.as_view(), name='update'),
+    path('count/', views.CartCountView.as_view(), name='count'),
+    path('clear/', views.CartClearView.as_view(), name='clear'),
     
     # Wishlists
     path('wishlists/', views.WishlistListView.as_view(), name='wishlist_list'),

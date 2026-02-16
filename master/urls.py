@@ -21,7 +21,16 @@ urlpatterns = [
     path('products/add/', views.ProductCreateView.as_view(), name='product_create'),
     path('products/<int:pk>/edit/', views.ProductUpdateView.as_view(), name='product_update'),
     path('products/<int:pk>/delete/', views.ProductDeleteView.as_view(), name='product_delete'),
+    # AJAX URLs for image handling
+    path('products/upload-gallery-image/', views.UploadGalleryImageView.as_view(), name='upload_gallery_image'),
+    path('products/bulk-upload-gallery-images/', views.BulkUploadGalleryImagesView.as_view(), name='bulk_upload_gallery_images'),
+    path('products/delete-gallery-image/', views.DeleteGalleryImageView.as_view(), name='delete_gallery_image'),
+    path('products/set-primary-image/', views.SetPrimaryImageView.as_view(), name='set_primary_image'),
+    path('products/reorder-gallery-images/', views.ReorderGalleryImagesView.as_view(), name='reorder_gallery_images'),
     
+    # AJAX URLs for product management
+    path('products/<int:pk>/toggle-status/', views.ToggleProductStatusView.as_view(), name='toggle_product_status'),
+        
     # Discounts
     path('discounts/', views.DiscountListView.as_view(), name='discount_list'),
     path('discounts/add/', views.DiscountCreateView.as_view(), name='discount_create'),

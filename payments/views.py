@@ -270,7 +270,7 @@ def initiate_subscription_payment(request):
             request,
             "Session expired or missing package. Please register again."
         )
-        return redirect('register_member')
+        return redirect('member_registration')
 
     user = get_object_or_404(User, member_id=member_id)
     package = get_object_or_404(Package, id=package_id)
@@ -315,7 +315,7 @@ def buy_subscription_package(request):
             request,
             "Session expired or missing package. Please register again."
         )
-        return redirect('register_member')
+        return redirect('member_registration')
 
     user = get_object_or_404(User, member_id=member_id)
     package = get_object_or_404(Package, id=package_id)

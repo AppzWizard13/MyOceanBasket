@@ -463,7 +463,7 @@
           </li>
           <!-- Members -->
           <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">Members</span>
+            <span class="menu-header-text">Member Management</span>
           </li>
           <li class="menu-item {% if page_name == 'member_registration' %}active{% endif %}">
             <a href="{% url 'member_registration' %}" class="menu-link">
@@ -486,7 +486,7 @@
           <li class="menu-item {% if page_name == 'blocked_users' %}active{% endif %}">
             <a href="{% url 'blocked_users' %}" class="menu-link">
               <i class="menu-icon tf-icons bx bx-user-x"></i>
-              <div data-i18n="Blocked Users">Blocked Users</div>
+              <div data-i18n="Blocked Users">Blocked Members</div>
             </a>
           </li>
           <li class="menu-item {% if page_name == 'inactive_users' %}active{% endif %}">
@@ -507,59 +507,104 @@
               <div data-i18n="Manage Vendor">Manage Vendor</div>
             </a>
           </li>
-          <!-- Accounts Management -->
-          <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">ACCOUNTS</span>
-          </li>
-          <li class="menu-item {% if page_name == 'income_transactions' %}active{% endif %}">
-            <a href="{% url 'transaction_list' 'income' %}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-trending-up"></i>
-              <div data-i18n="Manage Banners">Income Transactions</div>
-            </a>
-          </li>
-          <li class="menu-item {% if page_name == 'expense_transactions' %}active{% endif %}">
-            <a href="{% url 'transaction_list' 'expense' %}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-trending-down"></i>
-              <div data-i18n="Manage Reviews">Expense Transactions</div>
-            </a>
-          </li>
-          <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">E Commerce</span>
-          </li>
-          <li class="menu-item {% if page_name == 'category_list' %}active{% endif %}">
-            <a href="{% url 'master:category_list' %}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-shield-quarter"></i>
-              <div data-i18n="Settings">Manage Category</div>
-            </a>
-          </li>
-          <li class="menu-item {% if page_name == 'subcategory_list' %}active{% endif %}">
-            <a href="{% url 'master:subcategory_list' %}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-shield-quarter"></i>
-              <div data-i18n="Settings">Manage Subcategory</div>
-            </a>
-          </li>
-          {% if request.user.is_superuser %}
-          <!-- Administration -->
-          <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">Admin</span>
-          </li>
+
           <li class="menu-item {% if page_name == 'manage_vendor' %}active{% endif %}">
             <a href="{% url 'vendor_list' %}" class="menu-link">
               <i class="menu-icon tf-icons bx bx-shield-quarter"></i>
               <div data-i18n="Roles & Permissions">Manage Stall</div>
             </a>
           </li>
-
-          <li class="menu-item {% if page_name == 'roles_permissions' %}active{% endif %}">
-            <a href="#" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-shield-quarter"></i>
-              <div data-i18n="Roles & Permissions">Roles & Permissions</div>
+          <!-- Accounts Management -->
+          <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">ACCOUNTS</span>
+          </li>
+          <li class="menu-item {% if page_name == 'income_transactions' %}active{% endif %}">
+            <a href="{% url 'orders:transaction_list' 'income' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-trending-up"></i>
+              <div data-i18n="Income Transactions">Income Transactions</div>
             </a>
           </li>
+          <li class="menu-item {% if page_name == 'expense_transactions' %}active{% endif %}">
+            <a href="{% url 'orders:transaction_list' 'expense' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-trending-down"></i>
+              <div data-i18n="Expense Transactions">Expense Transactions</div>
+            </a>
+          </li>
+          <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Inventory</span>
+          </li>
+
+          <!-- Category & Product Management -->
           <li class="menu-item {% if page_name == 'category_list' %}active{% endif %}">
-            <a href="{% url 'category_list' %}" class="menu-link">
+            <a href="{% url 'master:category_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-category"></i>
+              <div data-i18n="Manage Category">Manage Category</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'subcategory_list' %}active{% endif %}">
+            <a href="{% url 'master:subcategory_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-list-ul"></i>
+              <div data-i18n="Manage Subcategory">Manage Subcategory</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'product_list' %}active{% endif %}">
+            <a href="{% url 'master:product_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-package"></i>
+              <div data-i18n="Manage Products">Manage Products</div>
+            </a>
+          </li>
+          <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">E Commerce</span>
+          </li>
+          <!-- Orders & Transactions -->
+          <li class="menu-item {% if page_name == 'orders' %}active{% endif %}">
+            <a href="{% url 'ecommerce:order_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-cart"></i>
+              <div data-i18n="Orders">Orders</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'transactions' %}active{% endif %}">
+            <a href="{% url 'orders:transaction_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-credit-card"></i>
+              <div data-i18n="Transactions">Transactions</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'invoices' %}active{% endif %}">
+            <a href="{% url 'ecommerce:invoice_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-file"></i>
+              <div data-i18n="Invoices">Invoices</div>
+            </a>
+          </li>
+
+          <!-- Customer & Inventory Details -->
+          <li class="menu-item {% if page_name == 'customer_addresses' %}active{% endif %}">
+            <a href="{% url 'ecommerce:customer_address_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-map"></i>
+              <div data-i18n="Customer Addresses">Customer Addresses</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'carts' %}active{% endif %}">
+            <a href="{% url 'ecommerce:cart_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-shopping-bag"></i>
+              <div data-i18n="Carts">Carts</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'wishlists' %}active{% endif %}">
+            <a href="{% url 'ecommerce:wishlist_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-heart"></i>
+              <div data-i18n="Wishlists">Wishlists</div>
+            </a>
+          </li>
+
+          {% if request.user.is_superuser %}
+          <!-- Administration -->
+          <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">MAKRETING</span>
+          </li>
+          <li class="menu-item {% if page_name == 'banner_list' %}active{% endif %}">
+            <a href="{% url 'banner_list' %}" class="menu-link">
               <i class="menu-icon tf-icons bx bx-cog"></i>
-              <div data-i18n="Settings">Manage Features</div>
+              <div data-i18n="Manage Banner">Manage Banner</div>
             </a>
           </li>
           <li class="menu-item {% if page_name == 'review_list' %}active{% endif %}">
@@ -569,9 +614,6 @@
             </a>
           </li>
           <!-- Communication -->
-          <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">Communication</span>
-          </li>
           <li class="menu-item {% if page_name == 'notifications' %}active{% endif %}">
             <a href="{% url 'notification_log_list' %}" class="menu-link">
               <i class="menu-icon tf-icons bx bx-bell"></i>
@@ -703,23 +745,13 @@
                 </a>
               </li>
               <li class="menu-item {% if page_name == 'transactions' %}active{% endif %}">
-                <a href="{% url 'ecommerce:transaction_list' %}" class="menu-link">
+                <a href="{% url 'orders:transaction_list' %}" class="menu-link">
                   <div data-i18n="Transactions">Transactions</div>
                 </a>
               </li>
               <li class="menu-item {% if page_name == 'invoices' %}active{% endif %}">
                 <a href="{% url 'ecommerce:invoice_list' %}" class="menu-link">
                   <div data-i18n="Invoices">Invoices</div>
-                </a>
-              </li>
-              <li class="menu-item {% if page_name == 'riders' %}active{% endif %}">
-                <a href="{% url 'ecommerce:rider_list' %}" class="menu-link">
-                  <div data-i18n="Riders">Riders</div>
-                </a>
-              </li>
-              <li class="menu-item {% if page_name == 'reviews' %}active{% endif %}">
-                <a href="{% url 'ecommerce:review_list' %}" class="menu-link">
-                  <div data-i18n="Reviews">Reviews</div>
                 </a>
               </li>
               <li class="menu-item {% if page_name == 'order_status_history' %}active{% endif %}">
@@ -775,9 +807,9 @@
           <!-- Navbar - Sticky -->
           <nav class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme sticky-top" id="layout-navbar">
             <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
-              <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)" onclick="toggleSidebar()">
-                <i class="bx bx-menu bx-sm"></i>
-              </a>
+                <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)" onclick="event.stopPropagation(); toggleSidebar(); return false;">
+                    <i class="bx bx-menu bx-sm"></i>
+                </a>
             </div>
             <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
               <ul class="navbar-nav flex-row align-items-center ms-auto">
@@ -955,7 +987,7 @@
                                 <i class="bx bx-dots-vertical-rounded"></i>
                               </button>
                               <div class="dropdown-menu dropdown-menu-end" aria-labelledby="cardOpt6">
-                                <a class="dropdown-item" href="{% url 'transaction_list' 'income' %}">View More</a>
+                                <a class="dropdown-item" href="{% url 'orders:transaction_list' 'income' %}">View More</a>
                               </div>
                             </div>
                           </div>
@@ -1272,6 +1304,34 @@
             {% endblock %}
             
             <!-- Footer -->
+            <style>
+            /* Minimal fix to keep footer at bottom */
+            html, body {
+              height: 100%;
+              margin: 0;
+              padding: 0;
+            }
+
+            .content-wrapper {
+              min-height: calc(100vh - 130px); /* Adjust based on your header/footer height */
+              display: flex;
+              flex-direction: column;
+            }
+
+            .container-p-y {
+              flex: 1 0 auto;
+            }
+
+            .content-footer {
+              flex-shrink: 0;
+              width: 100%;
+              background: white;
+              border-top: 1px solid rgba(25, 118, 210, 0.1);
+              margin-top: auto;
+            }
+            </style>
+
+            <!-- Your existing footer - no changes needed -->
             <footer class="content-footer footer bg-footer-theme">
               <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
                 <div class="mb-2 mb-md-0">
@@ -1370,26 +1430,37 @@
 
       // Function to toggle sidebar on mobile
       function toggleSidebar() {
-        const menu = document.querySelector('.layout-menu');
-        const overlay = document.querySelector('.layout-overlay');
-        menu.classList.toggle('show');
-        if (overlay) overlay.classList.toggle('show');
+          const menu = document.querySelector('.layout-menu');
+          const overlay = document.querySelector('.layout-overlay');
+          menu.classList.toggle('show');
+          if (overlay) overlay.classList.toggle('show');
       }
+
+      // Debounce flag to prevent multiple triggers
+      let clickTimer = null;
 
       // Close sidebar when clicking on overlay
       document.addEventListener('click', function(e) {
-        const menu = document.querySelector('.layout-menu');
-        const toggleBtn = document.querySelector('.layout-menu-toggle a');
-        const overlay = document.querySelector('.layout-overlay');
-        
-        if (window.innerWidth <= 992) {
-          if (menu && menu.classList.contains('show')) {
-            if (!menu.contains(e.target) && toggleBtn && !toggleBtn.contains(e.target)) {
-              menu.classList.remove('show');
-              if (overlay) overlay.classList.remove('show');
-            }
+          const menu = document.querySelector('.layout-menu');
+          const toggleBtn = document.querySelector('.layout-menu-toggle a');
+          const overlay = document.querySelector('.layout-overlay');
+          
+          if (window.innerWidth <= 992) {
+              if (menu && menu.classList.contains('show')) {
+                  // Clear any existing timer
+                  if (clickTimer) clearTimeout(clickTimer);
+                  
+                  // Check if click is NOT on menu AND NOT on toggle button
+                  if (!menu.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target))) {
+                      // Small delay to ensure toggle button click completes first
+                      clickTimer = setTimeout(function() {
+                          menu.classList.remove('show');
+                          if (overlay) overlay.classList.remove('show');
+                          clickTimer = null;
+                      }, 10);
+                  }
+              }
           }
-        }
       });
     </script>
     

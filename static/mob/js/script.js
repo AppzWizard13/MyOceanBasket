@@ -15,7 +15,7 @@
     var preloaderTimeout = setTimeout(function() {
       console.log('⏰ Preloader timeout - forcing hide');
       hidePreloader();
-    }, 3000);
+    }, 300);
     
     // Also hide on proper window load
     $(window).on('load', function() {
@@ -25,7 +25,7 @@
     });
     
     function hidePreloader() {
-      $('.preloader-wrapper').fadeOut(500, function() {
+      $('.preloader-wrapper').fadeOut(50, function() {
         $('body').removeClass('preloader-site');
         console.log('✅ Preloader hidden');
       });

@@ -3,6 +3,7 @@ from django.urls import path
 from . import views
 from .views import AddToCartView, CartDetailView, CodOrderSuccessView, PaymentOrderSuccessView, OrderDeleteView, OrderDetailView, OrderEditView, OrderListView, ProcessPaymentView, SubscriptionOrderSuccessView, TransactionDetailView, TransactionListView, UpdateCartItemView, RemoveCartItemView, GetCartCountView, CheckoutView, OrderConfirmationView, PaymentInitiateProcess, PaymentOrderFailView , SubscriptionOrderFailureView
 
+app_name = 'orders'
 urlpatterns = [
     path('cart/view/', AddToCartView.as_view(), name='cart_view'),
     # path('cart/', CartDetailView.as_view(), name='cart_detail'),

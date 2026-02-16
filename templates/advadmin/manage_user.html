@@ -22,28 +22,7 @@
     </div>
 
     <!-- Toast Messages -->
-    {% if messages %}
-    <div class="position-fixed top-0 end-0 p-4" style="z-index: 1060">
-      {% for message in messages %}
-      <div class="toast align-items-center border-0 rounded-3 shadow-xl" 
-           style="background: {% if message.tags == 'error' %}#fef2f2{% else %}#f0fdf4{% endif %}; 
-                  border-left: 5px solid {% if message.tags == 'error' %}var(--md-sys-color-error){% else %}var(--md-sys-color-success){% endif %} !important;" 
-           role="alert" data-bs-autohide="true" data-bs-delay="5000">
-        <div class="d-flex w-100">
-          <div class="toast-body d-flex align-items-center gap-3 p-4">
-            <div class="rounded-circle p-2" style="background: {% if message.tags == 'error' %}rgba(239,68,68,0.15){% else %}rgba(34,197,94,0.15){% endif %}; 
-                         width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
-              <i class="bx {% if message.tags == 'error' %}bx-error-circle{% else %}bx-check-circle{% endif %}" 
-                 style="font-size: 20px; color: {% if message.tags == 'error' %}var(--md-sys-color-error){% else %}var(--md-sys-color-success){% endif %}"></i>
-            </div>
-            <span class="fw-medium fs-6">{{ message }}</span>
-          </div>
-          <button type="button" class="btn-close me-3 m-auto opacity-75" data-bs-dismiss="toast"></button>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
+
 
     <!-- Main Content Card -->
     <div class="md-card">
@@ -64,15 +43,8 @@
                 <span class="input-group-text bg-transparent border-0 ps-4 pe-0">
                   
                 </span>
-                <input type="text" name="q" class="form-control md-search border-start-0 shadow-none ps-0" 
-                       placeholder="Search by name, username, phone..." value="{{ request.GET.q }}">
-                {% if request.GET.q %}
-                <a href="{% url 'user_list' %}" class="btn ms-2 rounded-circle p-3 border-0" 
-                   style="background: #f8fafc; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;">
-                  <i class="bx bx-x text-muted fs-5"></i>
-                </a>
-                {% endif %}
-              </div>
+              {% include 'advadmin/componant_serach_input_with_clear_btn.html' %}
+              </div>    
               {% if request.GET.sort %}
               <input type="hidden" name="sort" value="{{ request.GET.sort }}">
               {% endif %}
@@ -81,7 +53,7 @@
         </div>
       </div>
 
-      <div class="table-responsive">
+      <div class="table-responsive mb-2 ">
         <table class="table md-table mb-0">
           <thead>
             <tr>
@@ -137,12 +109,12 @@
               </td>
               <td class="text-center">
                 <div class="d-flex justify-content-center gap-3">
-                  {% if not user.on_subscription and user.staff_role|lower == "member" %}
+                  {% comment %} {% if not user.on_subscription and user.staff_role|lower == "member" %}
                   <a href="{% url 'choose_package' member_id=user.member_id %}" 
                      class="md-icon-button md-icon-button-primary" title="Renew Subscription">
                     <i class="bx bx-refresh"></i>
                   </a>
-                  {% endif %}
+                  {% endif %} {% endcomment %}
                   <a href="{% url 'user_edit' user.username %}" 
                      class="md-icon-button md-icon-button-secondary" title="Edit Profile">
                     <i class="bx bx-edit-alt"></i>
@@ -180,42 +152,9 @@
           </tbody>
         </table>
       </div>
+      <div class="md-card-footer">
+        {% include 'advadmin/componant_pagination.html' %}
 
-      {% if is_paginated %}
-      <div class="p-5 pt-0 border-top" style="border-color: rgba(25, 118, 210, 0.1) !important;">
-        <nav aria-label="Page navigation">
-          <ul class="pagination md-pagination justify-content-center mb-0">
-            {% if page_obj.has_previous %}
-            <li class="page-item">
-              <a class="page-link fw-semibold" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
-                <i class="bx bx-chevron-left me-1"></i>Previous
-              </a>
-            </li>
-            {% endif %}
-
-            {% for num in page_obj.paginator.page_range %}
-              {% if page_obj.number == num %}
-              <li class="page-item active">
-                <a class="page-link fw-bold text-white">{{ num }}</a>
-              </li>
-              {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'-3' %}
-              <li class="page-item">
-                <a class="page-link fw-semibold" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">{{ num }}</a>
-              </li>
-              {% endif %}
-            {% endfor %}
-
-            {% if page_obj.has_next %}
-            <li class="page-item">
-              <a class="page-link fw-semibold" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
-                Next<i class="bx bx-chevron-right ms-1"></i>
-              </a>
-            </li>
-            {% endif %}
-          </ul>
-        </nav>
-      </div>
-      {% endif %}
     </div>
   </div>
 </div>
