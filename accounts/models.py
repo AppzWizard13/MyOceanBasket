@@ -111,6 +111,9 @@ class CustomUser(AbstractUser, TenantModelMixin):
     date_of_birth = models.DateField(blank=True, null=True)
     gender = models.CharField(max_length=10, choices=GenderChoice.choices  , blank=True, null=True)
 
+    app_id = models.CharField(max_length=100, blank=True, null=True)
+    secret_id = models.CharField(max_length=100, blank=True, null=True)
+
     profile_image = models.ImageField(
         upload_to='profile_pics/', 
         blank=True, null=True,

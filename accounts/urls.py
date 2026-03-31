@@ -20,10 +20,12 @@ from .views import (
 )
 from .views import VendorListView, VendorCreateView, VendorUpdateView, VendorDeleteView
 
+from events.views import *
+
 
 urlpatterns = [
     # Landing page
-    path('', HomePageView.as_view(), name='home'),
+    path('home/', HomePageView.as_view(), name='home'),
     path('login/', CustomLoginView.as_view(), name='login'),
     path('dashboard/', DashboardView.as_view(), name='dashboard'),
     path('logout/', LogoutView.as_view(), name='logout'),
@@ -110,11 +112,8 @@ urlpatterns = [
     path('team/', TeamView.as_view(), name='team'),
     path('404/', Error404View.as_view(), name='404'),
 
-
-
-
-
-
+    
+  
 
 
 

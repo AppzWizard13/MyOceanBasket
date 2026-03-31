@@ -33,6 +33,318 @@
    
   </head>
   <style>
+
+/* Add this to your existing style tag */
+
+/* Force sidebar to show on all screen sizes */
+@media (min-width: 993px) {
+  .layout-menu {
+    left: 0 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: sticky !important;
+  }
+}
+
+/* Fix for tablet screens (768px to 992px) - Show sidebar by default */
+@media (min-width: 768px) and (max-width: 992px) {
+  .layout-menu {
+    left: 0 !important; /* Override the -240px */
+    position: sticky !important; /* Change from fixed to sticky */
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    box-shadow: 2px 0 20px rgba(0,0,0,0.15) !important;
+    z-index: 9999 !important;
+  }
+  
+  .layout-page {
+    width: calc(100% - 220px) !important;
+    margin-left: 0 !important;
+  }
+  
+  .layout-menu-toggle {
+    display: none !important; /* Hide toggle button when sidebar is always visible */
+  }
+  
+  .layout-overlay {
+    display: none !important; /* Hide overlay when sidebar is always visible */
+  }
+  
+  /* Adjust content padding */
+  .content-wrapper {
+    padding: 15px;
+  }
+}
+
+/* Fix for small tablets and large phones (576px to 767px) */
+@media (min-width: 576px) and (max-width: 767px) {
+  .layout-menu {
+    left: 0 !important;
+    position: sticky !important;
+    width: 200px !important;
+    min-width: 200px !important;
+    max-width: 200px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  
+  .layout-page {
+    width: calc(100% - 200px) !important;
+    margin-left: 0 !important;
+  }
+  
+  .layout-menu-toggle {
+    display: none !important;
+  }
+  
+  .layout-overlay {
+    display: none !important;
+  }
+  
+  /* Adjust logo size for smaller sidebar */
+  #company-logo-svg,
+  .dot-loader {
+    width: 130px !important;
+    height: 45px !important;
+  }
+  
+  /* Adjust menu text size */
+  .menu-item .menu-link {
+    font-size: 13px !important;
+    padding: 8px 10px !important;
+  }
+  
+  .menu-header-text {
+    font-size: 11px !important;
+  }
+  
+  .menu-icon {
+    font-size: 1.1rem !important;
+    min-width: 2rem !important;
+  }
+}
+
+/* Fix for very small phones (below 576px) */
+@media (max-width: 575px) {
+  .layout-menu {
+    left: 0 !important;
+    position: sticky !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  
+  .layout-page {
+    width: calc(100% - 180px) !important;
+    margin-left: 0 !important;
+  }
+  
+  .layout-menu-toggle {
+    display: none !important;
+  }
+  
+  .layout-overlay {
+    display: none !important;
+  }
+  
+  /* Compact sidebar for very small screens */
+  #company-logo-svg,
+  .dot-loader {
+    width: 110px !important;
+    height: 40px !important;
+  }
+  
+  .app-brand {
+    padding: 5px 0 !important;
+  }
+  
+  .menu-item .menu-link {
+    font-size: 12px !important;
+    padding: 6px 8px !important;
+    white-space: normal !important; /* Allow text to wrap */
+    line-height: 1.2 !important;
+  }
+  
+  .menu-header-text {
+    font-size: 10px !important;
+    padding: 8px 8px 4px !important;
+  }
+  
+  .menu-icon {
+    font-size: 1rem !important;
+    min-width: 1.5rem !important;
+  }
+  
+  /* Hide secondary text to save space */
+  .menu-item .menu-link div {
+    font-size: 11px !important;
+  }
+}
+
+/* Fix for landscape orientation on mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .layout-menu {
+    overflow-y: auto !important;
+    max-height: 100vh !important;
+  }
+  
+  .menu-inner {
+    padding-bottom: 10px !important;
+  }
+  
+  .menu-item .menu-link {
+    padding: 4px 8px !important;
+  }
+}
+
+/* Ensure content doesn't overflow */
+.layout-page {
+  min-width: 0; /* Prevents flex item from overflowing */
+  overflow-x: hidden;
+}
+
+.content-wrapper {
+  overflow-x: hidden;
+  word-wrap: break-word;
+}
+
+/* Fix card layout on small screens */
+@media (max-width: 768px) {
+  .card-body {
+    padding: 12px !important;
+  }
+  
+  .row {
+    margin-left: -5px;
+    margin-right: -5px;
+  }
+  
+  [class*="col-"] {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  
+  /* Stack stats cards properly */
+  .col-lg-4, .col-md-12 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+  
+  /* Adjust welcome banner */
+  .d-flex.align-items-end.row .col-sm-7,
+  .d-flex.align-items-end.row .col-sm-5 {
+    width: 100% !important;
+    text-align: center !important;
+  }
+  
+  .d-flex.align-items-end.row img {
+    height: 100px !important;
+    margin: 0 auto !important;
+  }
+}
+
+/* Fix for the membership overview section */
+@media (max-width: 992px) {
+  .col-md-4, .col-lg-4, .col-xl-4 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+  
+  .col-md-8, .col-lg-8, .col-xl-8 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Ensure the toggle button is hidden when sidebar is always visible */
+@media (min-width: 576px) {
+  .layout-menu-toggle {
+    display: none !important;
+  }
+}
+
+/* But keep toggle button functionality for very small screens if needed */
+@media (max-width: 575px) and (orientation: portrait) {
+  /* If you want toggle functionality on very small screens, uncomment below */
+  /*
+  .layout-menu {
+    position: fixed !important;
+    left: -180px !important;
+    transition: left 0.3s ease !important;
+  }
+  
+  .layout-menu.show {
+    left: 0 !important;
+  }
+  
+  .layout-page {
+    width: 100% !important;
+  }
+  
+  .layout-menu-toggle {
+    display: block !important;
+  }
+  */
+}
+
+/* Fix chart containers */
+.apexcharts-canvas {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* Improve readability on small screens */
+@media (max-width: 768px) {
+  h5.card-title {
+    font-size: 14px !important;
+  }
+  
+  .text-muted {
+    font-size: 11px !important;
+  }
+  
+  .card-title.mb-2,
+  .card-title.text-nowrap {
+    font-size: 16px !important;
+  }
+  
+  .avatar img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  
+  .bx-sm {
+    font-size: 1.1rem !important;
+  }
+}
+
+/* Fix dropdown menus on small screens */
+@media (max-width: 768px) {
+  .dropdown-menu {
+    min-width: 160px !important;
+    font-size: 12px !important;
+  }
+  
+  .dropdown-item {
+    padding: 6px 12px !important;
+  }
+}
+
+/* Ensure footer stays at bottom */
+.content-footer {
+  margin-top: auto;
+  width: 100%;
+}
+
     /* Define Theme Variables */
     * {
       margin: 0;
@@ -461,6 +773,22 @@
               <div data-i18n="Analytics">Dashboard</div>
             </a>
           </li>
+          <!-- Fyers Login Link -->
+          <li class="menu-item {% if request.resolver_match.url_name == 'fyers_login' %}active{% endif %}">
+            <a href="{% url 'market_analytics:fyers_login' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-log-in-circle"></i>
+              <div data-i18n="fyers_login">FYERS Login</div>
+            </a>
+          </li>
+
+          <!-- Terminal Link -->
+          <li class="menu-item {% if page_name == 'market_analytics' %}active{% endif %}">
+            <a href="{% url 'market_analytics:terminal' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-line-chart"></i>
+              <div data-i18n="terminal">Terminal</div>
+            </a>
+          </li>
+
           <!-- Members -->
           <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Member Management</span>
@@ -507,6 +835,12 @@
               <div data-i18n="Manage Vendor">Manage Vendor</div>
             </a>
           </li>
+          <li class="menu-item {% if page_name == 'vendor_admin' %}active{% endif %}">
+            <a href="{% url 'staff_by_role' role='Trader' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-run"></i>
+              <div data-i18n="Manage Trader">Manage Trader</div>
+            </a>
+          </li>
 
           <li class="menu-item {% if page_name == 'manage_vendor' %}active{% endif %}">
             <a href="{% url 'vendor_list' %}" class="menu-link">
@@ -530,8 +864,94 @@
               <div data-i18n="Expense Transactions">Expense Transactions</div>
             </a>
           </li>
+          <!-- Events Section -->
           <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">Inventory</span>
+            <span class="menu-header-text">Wedding Management</span>
+          </li>
+
+          <!-- Home -->
+          <li class="menu-item {% if page_name == 'home' %}active{% endif %}">
+            <a href="{% url 'events:home' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-home"></i>
+              <div data-i18n="Home">Home</div>
+            </a>
+          </li>
+
+          <!-- Events -->
+          <li class="menu-item {% if page_name == 'events' %}active{% endif %}">
+            <a href="{% url 'events:events' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-calendar"></i>
+              <div>Events</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'event_create' %}active{% endif %}">
+            <a href="{% url 'events:event_create' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-plus"></i>
+              <div>Add Event</div>
+            </a>
+          </li>
+
+          <!-- Couple -->
+          <li class="menu-item {% if page_name == 'couple_list' %}active{% endif %}">
+            <a href="{% url 'events:couple_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-heart"></i>
+              <div>Couple</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'couple_create' %}active{% endif %}">
+            <a href="{% url 'events:couple_create' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-user-plus"></i>
+              <div>Add Couple</div>
+            </a>
+          </li>
+
+          <!-- Wedding Party -->
+          <li class="menu-item {% if page_name == 'wedding_party_list' %}active{% endif %}">
+            <a href="{% url 'events:wedding_party_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-group"></i>
+              <div>Wedding Party</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'wedding_party_create' %}active{% endif %}">
+            <a href="{% url 'events:wedding_party_create' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-user-plus"></i>
+              <div>Add Member</div>
+            </a>
+          </li>
+
+          <!-- Gallery -->
+          <li class="menu-item {% if page_name == 'gallery' %}active{% endif %}">
+            <a href="{% url 'events:gallery_list' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-images"></i>
+              <div>Gallery</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'gallery_create' %}active{% endif %}">
+            <a href="{% url 'events:gallery_create' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-image-add"></i>
+              <div>Add Photo</div>
+            </a>
+          </li>
+
+          <!-- RSVP & Registry -->
+          <li class="menu-item {% if page_name == 'rsvp' %}active{% endif %}">
+            <a href="{% url 'events:rsvp' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-check-circle"></i>
+              <div>RSVP</div>
+            </a>
+          </li>
+          <li class="menu-item {% if page_name == 'registry' %}active{% endif %}">
+            <a href="{% url 'events:registry' %}" class="menu-link">
+              <i class="menu-icon tf-icons bx bx-gift"></i>
+              <div>Registry</div>
+            </a>
+          </li>
+
+          <li class="menu-item {% if page_name == 'banners' %}active{% endif %}">
+              <a href="{% url 'events:event_banner_list' %}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-image-alt"></i>
+                  <div>Event Banners</div>
+              </a>
           </li>
 
           <!-- Category & Product Management -->
@@ -916,7 +1336,7 @@
                       <div class="col-sm-5 text-center text-sm-left">
                         <div class="card-body pb-0 px-0 px-md-4">
                           <img
-                            src="{% static 'advadmin/assets/img/illustrations/man-with-laptop-light.png' %}"
+                            src="{% static 'advadmin/assets/img/illustratippons/man-with-laptop-light.png' %}"
                             height="140"
                             alt="View Badge User"
                             data-app-dark-img="illustrations/man-with-laptop-dark.png' %}"

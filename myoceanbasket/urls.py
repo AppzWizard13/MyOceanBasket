@@ -40,7 +40,9 @@ urlpatterns = [
     path('', include('api_v1.urls')),
     path('', include('workout.urls')),
     path('', include('master.urls')),
+    path('', include('market_analytics.urls')),
     path('ecommerce/', include('ecommerce.urls', namespace='ecommerce')), 
+    path('', include('events.urls')),
     # SSO 
     path('accounts/', include('allauth.urls')),
 

@@ -20,7 +20,7 @@ urlpatterns = [
     path('trainer/exercises/create/', views.ExerciseCreateView.as_view(), name='create_exercise'),
     
     # User URLs
-    path('', views.UserDashboardView.as_view(), name='user_dashboard'),
+    path('user/dashboard/', views.UserDashboardView.as_view(), name='user_dashboard'),
     path('workouts/<int:pk>/', views.UserWorkoutDetailView.as_view(), name='user_workout_detail'),
     path('calendar/', views.WorkoutCalendarView.as_view(), name='workout_calendar'),
     path('sessions/', views.WorkoutSessionListView.as_view(), name='session_history'),

@@ -5,10 +5,10 @@ DEBUG = True
 ALLOWED_HOSTS = ['*']
 
 # Database override if needed
-# DATABASES['default'].update({
-#     'ENGINE': 'django.db.backends.sqlite3',
-#     'NAME': BASE_DIR / 'db.sqlite3',
-# })
+DATABASES['default'].update({
+    'ENGINE': 'django.db.backends.sqlite3',
+    'NAME': BASE_DIR / 'db.sqlite3',
+})
 
 # Example: Use console backend for emails in dev
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

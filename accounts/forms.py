@@ -133,8 +133,6 @@ class CustomUserForm(UserCreationForm):
 
 class UserEditForm(forms.ModelForm):
     """Form for editing existing users with optional password change"""
-    
-    # Optional password fields (not in Meta.fields)
     password1 = forms.CharField(
         required=False,
         widget=forms.PasswordInput(attrs={
@@ -152,13 +150,25 @@ class UserEditForm(forms.ModelForm):
         label="Confirm New Password"
     )
 
+    app_id = forms.CharField(
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+        label="App ID"
+    )
+    secret_id = forms.CharField(
+        max_length=100,
+        required=False,
+        # render_value=True allows the decrypted value to appear in the field
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+        label="Secret ID"
+    )
     class Meta:
         model = CustomUser
-        # Removed 'password1', 'password2' (virtual) and 'package' (as requested)
         fields = [
             'first_name', 'last_name', 'phone_number', 'email', 'staff_role',
             'address', 'city', 'state', 'pincode', 'date_of_birth', 'gender',
-            'is_active', 'is_staff'
+            'is_active', 'is_staff', 'app_id', 'secret_id'
         ]
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter First Name'}),
@@ -174,17 +184,40 @@ class UserEditForm(forms.ModelForm):
             'staff_role': forms.Select(attrs={'class': 'form-control'}, choices=StaffRoleChoice.choices),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'is_staff': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'app_id': forms.TextInput(attrs={'class': 'form-control'}),
+            'secret_id': forms.PasswordInput(attrs={'class': 'form-control'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.is_trader = kwargs.pop('is_trader', False)
+        super().__init__(*args, **kwargs)
+        
+        # Hide trader fields if not Trader
+        if not self.is_trader:
+            self.fields.pop('app_id', None)
+            self.fields.pop('secret_id', None)
 
     def clean(self):
         cleaned_data = super().clean()
         p1 = cleaned_data.get("password1")
         p2 = cleaned_data.get("password2")
-
+        
         if p1 or p2:
             if p1 != p2:
                 raise forms.ValidationError("Passwords do not match.")
         return cleaned_data
+
+    def clean_app_id(self):
+        app_id = self.cleaned_data.get('app_id')
+        if app_id and CustomUser.objects.exclude(pk=self.instance.pk).filter(app_id=app_id).exists():
+            raise forms.ValidationError("App ID must be unique.")
+        return app_id
+
+    def clean_secret_id(self):
+        secret_id = self.cleaned_data.get('secret_id')
+        if secret_id and CustomUser.objects.exclude(pk=self.instance.pk).filter(secret_id=secret_id).exists():
+            raise forms.ValidationError("Secret ID must be unique.")
+        return secret_id
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -194,6 +227,7 @@ class UserEditForm(forms.ModelForm):
         if commit:
             user.save()
         return user
+
 
 class MemberRegistrationForm(CustomUserForm):
     """Form specifically for member registration"""

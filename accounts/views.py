@@ -10,6 +10,8 @@ import calendar
 from io import BytesIO
 from datetime import timedelta
 from collections import defaultdict
+from django.http import HttpResponseRedirect
+
 
 from django.conf import settings
 from django.urls import reverse, reverse_lazy
@@ -277,18 +279,28 @@ class UserUpdateView(LoginRequiredMixin, UpdateView):
     model = get_user_model()
     form_class = UserEditForm
     template_name = 'advadmin/user_edit.html'
-    success_url = reverse_lazy('user_list')
     slug_field = "username"
     slug_url_kwarg = "username"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        user = self.get_object()
+        kwargs['is_trader'] = (user.staff_role == StaffRoleChoice.TRADER)
+        # Add instance to kwargs to ensure decrypted value is available
+        kwargs['instance'] = user
+        return kwargs
+
+    def get_success_url(self):
+        user = self.object
+        role_slug = user.staff_role.lower().replace(' ', '-')  
+        print("role_slugrole_slugrole_slug", role_slug)
+        return reverse_lazy('staff_by_role', kwargs={'role': role_slug})
+
     def form_valid(self, form):
-        user = form.save(commit=False)
-        password = form.cleaned_data.get('password1')
-        if password:
-            user.set_password(password)
-        user.save()
+        user = form.save()
         messages.success(self.request, "User updated successfully.")
-        return super().form_valid(form)
+        return HttpResponseRedirect(self.get_success_url())
+
 
 
 class UserListView(LoginRequiredMixin, ListView):
@@ -302,7 +314,7 @@ class UserListView(LoginRequiredMixin, ListView):
         queryset = super().get_queryset()
 
         if not user.is_superuser:
-            queryset = queryset.filter(Vendor=user.vendor)
+            queryset = queryset.filter(vendor=user.vendor)
 
         search_query = self.request.GET.get('q')
         if search_query:
@@ -350,7 +362,7 @@ class CustomerListView(LoginRequiredMixin, ListView):
         queryset = super().get_queryset().filter(staff_role__iexact='Customer')
 
         if not user.is_superuser:
-            queryset = queryset.filter(Vendor=user.vendor)
+            queryset = queryset.filter(vendor=user.vendor)
 
         search_query = self.request.GET.get('q')
         if search_query:
@@ -399,7 +411,7 @@ class UserStaffRoleListView(LoginRequiredMixin, ListView):
         queryset = CustomUser.objects.filter(staff_role__iexact=role)
 
         if not user.is_superuser:
-            queryset = queryset.filter(Vendor=user.vendor)
+            queryset = queryset.filter(vendor=user.vendor)
 
         search_query = self.request.GET.get('q')
         if search_query:
